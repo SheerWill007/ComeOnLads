@@ -23,7 +23,7 @@ const loginSchema = z.object({ password: z.string().min(1).max(200) });
 const cookieOptions = (): CookieOptions => ({
   httpOnly: true,
   sameSite: 'lax',
-  secure: process.env.NODE_ENV === 'production',
+  secure: Boolean(process.env.VERCEL) || process.env.NODE_ENV === 'production',
   path: '/',
 });
 

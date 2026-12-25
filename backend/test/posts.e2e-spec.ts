@@ -19,7 +19,7 @@ describe('Posts and sign-in (e2e)', () => {
 
   async function start(password: string) {
     vi.stubEnv('ADMIN_PASSWORD', password);
-    vi.stubEnv('DATABASE_PATH', ':memory:');
+    vi.stubEnv('DATABASE_PATH', 'memory://');
     const module = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();

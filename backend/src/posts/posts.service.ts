@@ -1,68 +1,63 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { DatabaseSync } from 'node:sqlite';
+import { Database } from '../database.module.js';
 import type { Post, PostInput, PostSummary } from './post.schema.js';
 
-const SUMMARY = 'slug, title, kind, created_at AS createdAt';
+const SUMMARY = 'slug, title, kind, created_at AS "createdAt"';
 const FULL = `${SUMMARY}, body`;
 
 @Injectable()
 export class PostsService {
-  constructor(private readonly db: DatabaseSync) {}
+  constructor(private readonly db: Database) {}
 
   list() {
-    return this.db
-      .prepare(`SELECT ${SUMMARY} FROM posts ORDER BY id DESC`)
-      .all() as unknown as PostSummary[];
-  }
-
-  get(slug: string) {
-    return found(
-      this.db.prepare(`SELECT ${FULL} FROM posts WHERE slug = ?`).get(slug),
+    return this.db.query<PostSummary>(
+      `SELECT ${SUMMARY} FROM posts ORDER BY id DESC`,
     );
   }
 
-  create({ title, kind, body }: PostInput) {
+  async get(slug: string) {
     return found(
-      this.db
-        .prepare(
-          `INSERT INTO posts (slug, title, kind, body, created_at)
-           VALUES (?, ?, ?, ?, ?) RETURNING ${FULL}`,
-        )
-        .get(this.freeSlug(title), title, kind, body, new Date().toISOString()),
+      await this.db.query<Post>(`SELECT ${FULL} FROM posts WHERE slug = $1`, [
+        slug,
+      ]),
     );
+  }
+
+  async create({ title, kind, body }: PostInput) {
+    const base = slugify(title);
+    for (let n = 1; ; n++) {
+      const [post] = await this.db.query<Post>(
+        `INSERT INTO posts (slug, title, kind, body) VALUES ($1, $2, $3, $4)
+         ON CONFLICT (slug) DO NOTHING RETURNING ${FULL}`,
+        [n === 1 ? base : `${base}-${n}`, title, kind, body],
+      );
+      if (post) return post;
+    }
   }
 
   // The slug never changes, so links people have shared keep working.
-  update(slug: string, { title, kind, body }: PostInput) {
+  async update(slug: string, { title, kind, body }: PostInput) {
     return found(
-      this.db
-        .prepare(
-          `UPDATE posts SET title = ?, kind = ?, body = ?
-           WHERE slug = ? RETURNING ${FULL}`,
-        )
-        .get(title, kind, body, slug),
+      await this.db.query<Post>(
+        `UPDATE posts SET title = $1, kind = $2, body = $3
+         WHERE slug = $4 RETURNING ${FULL}`,
+        [title, kind, body, slug],
+      ),
     );
   }
 
-  remove(slug: string) {
-    const { changes } = this.db
-      .prepare('DELETE FROM posts WHERE slug = ?')
-      .run(slug);
-    if (!changes) throw new NotFoundException('No such post');
-  }
-
-  private freeSlug(title: string) {
-    const base = slugify(title);
-    const taken = this.db.prepare('SELECT 1 FROM posts WHERE slug = ?');
-    let slug = base;
-    for (let n = 2; taken.get(slug); n++) slug = `${base}-${n}`;
-    return slug;
+  async remove(slug: string) {
+    found(
+      await this.db.query('DELETE FROM posts WHERE slug = $1 RETURNING slug', [
+        slug,
+      ]),
+    );
   }
 }
 
-function found(row: unknown) {
+function found<Row>([row]: Row[]) {
   if (!row) throw new NotFoundException('No such post');
-  return row as Post;
+  return row;
 }
 
 export function slugify(title: string) {

@@ -46,6 +46,6 @@ export class PostsController {
   @HttpCode(204)
   @UseGuards(OwnerGuard)
   remove(@Param('slug') slug: string) {
-    this.posts.remove(slug);
+    return this.posts.remove(slug);
   }
 }

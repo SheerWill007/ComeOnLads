@@ -20,7 +20,7 @@ export interface PostSummary {
   slug: string;
   title: string;
   kind: 'do' | 'have';
-  createdAt: string;
+  createdAt: Date;
 }
 
 export interface Post extends PostSummary {
