@@ -1,0 +1,239 @@
+/*
+ * The shadow board: a workshop wall where every tool has a painted outline,
+ * so you can see at a glance what's missing.
+ * --paint only ever means "sorted" or "needs your attention".
+ */
+:root {
+  color-scheme: light dark;
+  --board: light-dark(oklch(0.89 0.03 155), oklch(0.26 0.032 162));
+  --hole: light-dark(oklch(0.8 0.035 155), oklch(0.19 0.026 162));
+  --field: light-dark(oklch(0.96 0.014 155), oklch(0.21 0.028 162));
+  --ink: light-dark(oklch(0.25 0.035 162), oklch(0.93 0.022 150));
+  --muted: light-dark(oklch(0.43 0.035 162), oklch(0.76 0.03 155));
+  --line: light-dark(oklch(0.74 0.035 158), oklch(0.39 0.035 162));
+  --paint: light-dark(oklch(0.5 0.19 29), oklch(0.71 0.175 34));
+  --display-leading: 0.98;
+
+  background: var(--board);
+  color: var(--ink);
+  font-family: 'Archivo Variable', 'Arial Narrow', Arial, sans-serif;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1,
+h2 {
+  font-stretch: 62%;
+  font-weight: 900;
+  line-height: var(--display-leading);
+  letter-spacing: 0.005em;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(3rem, 11vw, 6.5rem);
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--paint);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--board);
+}
+
+/* A painted outline that gets filled in once it's sorted. */
+.outline {
+  color: var(--board);
+  -webkit-text-stroke: 0.06em var(--ink);
+  paint-order: stroke fill;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  transition: color 0.25s ease-out, -webkit-text-stroke-color 0.25s ease-out;
+}
+
+a.outline:hover {
+  color: var(--hole);
+}
+
+.outline.painted,
+a.outline.painted:hover {
+  color: var(--paint);
+  /* Keep the stroke off painted letters, or it closes up their gaps. */
+  -webkit-text-stroke-color: transparent;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  max-width: 68rem;
+  min-height: 100svh;
+  margin-inline: auto;
+  padding-inline: clamp(1.1rem, 4vw, 3rem);
+}
+
+.page main {
+  flex: 1;
+  padding-bottom: 4rem;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0 1.5rem;
+  padding-top: 0.75rem;
+}
+
+.top a,
+.bottom a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.top nav {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.name {
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.bottom {
+  padding-block: 1rem;
+  color: var(--muted);
+}
+
+.stack {
+  display: grid;
+  align-content: start;
+  gap: 1.5rem;
+  padding-top: clamp(1.5rem, 5vw, 3.5rem);
+}
+
+.stack h1 {
+  font-size: clamp(2.75rem, 8vw, 4.5rem);
+}
+
+.form {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 40rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.4rem;
+  font-weight: 650;
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  padding: 0.7rem 0.8rem;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--field);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.25rem;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--board);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: transparent;
+  color: var(--ink);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.link {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.muted {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.danger,
+.problem {
+  color: var(--paint);
+  font-weight: 650;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
