@@ -1,0 +1,16 @@
+node_modules
+dist
+coverage
+*.tsbuildinfo
+.nuxt
+.output
+.data
+.nitro
+.cache
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+.idea
+.vscode
