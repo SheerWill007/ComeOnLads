@@ -25,17 +25,17 @@ async function submit() {
 </script>
 
 <template>
-  <div class="stack">
+  <div class="stack wrap">
     <h1>Sign in</h1>
     <p>Only needed to post. Reading the list is open to everyone.</p>
     <form class="form" @submit.prevent="submit">
-      <label class="field">
-        Password
-        <input v-model="password" type="password" required autocomplete="current-password">
-      </label>
+      <div class="field">
+        <UiLabel for="password">Password</UiLabel>
+        <UiInput id="password" v-model="password" type="password" required autocomplete="current-password" />
+      </div>
       <p v-if="problem" class="problem" role="alert">{{ problem }}</p>
       <div class="actions">
-        <button class="button" :disabled="sending">{{ sending ? 'Signing in…' : 'Sign in' }}</button>
+        <UiButton type="submit" :disabled="sending">{{ sending ? 'Signing in…' : 'Sign in' }}</UiButton>
       </div>
     </form>
   </div>

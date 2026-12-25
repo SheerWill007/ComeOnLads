@@ -1,16 +1,17 @@
-import type { INestApplication } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
-import type { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
+import { configure } from './../src/configure.js';
+import { Database } from './../src/database.module.js';
 
 const PASSWORD = 'test-only-password';
 const suit = { title: ' A decent suit ', kind: 'have', body: 'One that fits.' };
 
 describe('Posts and sign-in (e2e)', () => {
-  let app: INestApplication<App>;
+  let app: NestExpressApplication;
 
-  const http = () => request(app.getHttpServer());
+  const http = (target = app) => request(target.getHttpServer());
   const signIn = async () => {
     const res = await http().post('/auth/login').send({ password: PASSWORD });
     expect(res.status).toBe(204);
@@ -23,17 +24,29 @@ describe('Posts and sign-in (e2e)', () => {
     const module = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
-    app = module.createNestApplication();
-    await app.init();
+    const started = configure(
+      module.createNestApplication<NestExpressApplication>(),
+    );
+    await started.init();
+    vi.unstubAllEnvs();
+    return started;
   }
 
-  beforeEach(() => start(PASSWORD));
-
-  afterEach(async () => {
-    await app.close();
-    vi.unstubAllEnvs();
-    vi.useRealTimers();
+  // Starting a database takes seconds, so the tests share one and empty it.
+  beforeAll(async () => {
+    app = await start(PASSWORD);
   });
+
+  beforeEach(async () => {
+    const db = app.get(Database);
+    await db.query('DELETE FROM posts');
+    await db.query('UPDATE site SET hero_image_id = NULL');
+    await db.query('DELETE FROM images');
+    await db.query('DELETE FROM login_attempts');
+  });
+
+  afterEach(() => vi.useRealTimers());
+  afterAll(() => app.close());
 
   it('lets the owner create, edit and delete, and anyone read', async () => {
     const cookie = await signIn();
@@ -122,12 +135,12 @@ describe('Posts and sign-in (e2e)', () => {
 
   it('signs everyone out when the password changes', async () => {
     const cookie = await signIn();
-    await app.close();
-    await start('another-password');
-    await http()
+    const changed = await start('another-password');
+    await http(changed)
       .get('/auth/me')
       .set('Cookie', cookie)
       .expect({ signedIn: false });
+    await changed.close();
   });
 
   it('limits password guesses', async () => {
@@ -147,10 +160,72 @@ describe('Posts and sign-in (e2e)', () => {
     expect(checked.length).toBeLessThanOrEqual(10);
   });
 
+  describe('photos', () => {
+    const png = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+      'base64',
+    );
+    const upload = (cookie: string, data = png, type = 'image/png') =>
+      http()
+        .post('/images')
+        .set('Cookie', cookie)
+        .set('Content-Type', type)
+        .send(data);
+
+    it('go on a post and come back unchanged', async () => {
+      const cookie = await signIn();
+      const { id } = (await upload(cookie).expect(201)).body;
+
+      await http()
+        .post('/posts')
+        .set('Cookie', cookie)
+        .send({ ...suit, imageId: id })
+        .expect(201);
+      expect((await http().get('/posts')).body[0].imageId).toBe(id);
+
+      const image = await http().get(`/images/${id}`).expect(200);
+      expect(image.headers['content-type']).toBe('image/png');
+      expect(image.headers['cache-control']).toContain('immutable');
+      expect(png.equals(image.body)).toBe(true);
+    });
+
+    it('go at the top of the site, and can be taken down', async () => {
+      const cookie = await signIn();
+      const { id } = (await upload(cookie)).body;
+      await http().get('/site').expect({ heroImageId: null });
+
+      const put = (heroImageId: string | null) =>
+        http().put('/site').set('Cookie', cookie).send({ heroImageId });
+      await put(id).expect(200);
+      await http().get('/site').expect({ heroImageId: id });
+      await put(null).expect(200, { heroImageId: null });
+    });
+
+    it('only come from the owner', async () => {
+      await upload('').expect(401);
+      await http().put('/site').send({ heroImageId: null }).expect(401);
+    });
+
+    it('must really be photos, and must exist', async () => {
+      const cookie = await signIn();
+      await upload(cookie, Buffer.from('<svg onload="x()"/>')).expect(415);
+      await upload(cookie, Buffer.alloc(5_000_000)).expect(413);
+
+      const missing = '00000000-0000-4000-8000-000000000000';
+      await http().get(`/images/${missing}`).expect(404);
+      await http().get('/images/nonsense').expect(400);
+      await http()
+        .post('/posts')
+        .set('Cookie', cookie)
+        .send({ ...suit, imageId: missing })
+        .expect(400);
+    });
+  });
+
   it('keeps sign-in off when no password is set', async () => {
-    await app.close();
-    await start('');
-    await http().post('/auth/login').send({ password: 'x' }).expect(503);
-    await http().get('/posts').expect(200);
+    const locked = await start('');
+    await http(locked).post('/auth/login').send({ password: 'x' }).expect(503);
+    await http(locked).get('/posts').expect(200);
+    await locked.close();
   });
 });

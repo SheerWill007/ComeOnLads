@@ -2,7 +2,8 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { Database } from '../database.module.js';
 import type { Post, PostInput, PostSummary } from './post.schema.js';
 
-const SUMMARY = 'slug, title, kind, created_at AS "createdAt"';
+const SUMMARY =
+  'slug, title, kind, created_at AS "createdAt", image_id AS "imageId"';
 const FULL = `${SUMMARY}, body`;
 
 @Injectable()
@@ -23,25 +24,26 @@ export class PostsService {
     );
   }
 
-  async create({ title, kind, body }: PostInput) {
+  async create({ title, kind, body, imageId }: PostInput) {
     const base = slugify(title);
     for (let n = 1; ; n++) {
       const [post] = await this.db.query<Post>(
-        `INSERT INTO posts (slug, title, kind, body) VALUES ($1, $2, $3, $4)
+        `INSERT INTO posts (slug, title, kind, body, image_id)
+         VALUES ($1, $2, $3, $4, $5)
          ON CONFLICT (slug) DO NOTHING RETURNING ${FULL}`,
-        [n === 1 ? base : `${base}-${n}`, title, kind, body],
+        [n === 1 ? base : `${base}-${n}`, title, kind, body, imageId],
       );
       if (post) return post;
     }
   }
 
   // The slug never changes, so links people have shared keep working.
-  async update(slug: string, { title, kind, body }: PostInput) {
+  async update(slug: string, { title, kind, body, imageId }: PostInput) {
     return found(
       await this.db.query<Post>(
-        `UPDATE posts SET title = $1, kind = $2, body = $3
-         WHERE slug = $4 RETURNING ${FULL}`,
-        [title, kind, body, slug],
+        `UPDATE posts SET title = $1, kind = $2, body = $3, image_id = $4
+         WHERE slug = $5 RETURNING ${FULL}`,
+        [title, kind, body, imageId, slug],
       ),
     );
   }

@@ -12,6 +12,7 @@ export const postSchema = z.object({
     .trim()
     .max(20_000, 'Keep the details under 20,000 characters')
     .default(''),
+  imageId: z.uuid().nullable().default(null),
 });
 
 export type PostInput = z.infer<typeof postSchema>;
@@ -21,6 +22,7 @@ export interface PostSummary {
   title: string;
   kind: 'do' | 'have';
   createdAt: Date;
+  imageId: string | null;
 }
 
 export interface Post extends PostSummary {

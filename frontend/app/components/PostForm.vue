@@ -9,7 +9,9 @@ const input = reactive<PostInput>({
   title: props.post?.title ?? '',
   kind: props.post?.kind ?? 'do',
   body: props.post?.body ?? '',
+  imageId: null,
 })
+const photo = ref<Photo>(props.post?.imageId ?? null)
 const saving = ref(false)
 const problem = ref('')
 
@@ -17,6 +19,8 @@ async function submit() {
   saving.value = true
   problem.value = ''
   try {
+    // Keep the id, so trying again after a problem doesn't upload it twice.
+    photo.value = input.imageId = await savePhoto(photo.value, 1400)
     await props.save(input)
   } catch (error) {
     problem.value =
@@ -31,58 +35,39 @@ async function submit() {
 
 <template>
   <form class="form" @submit.prevent="submit">
-    <fieldset class="kinds">
-      <legend>What is it?</legend>
-      <label><input v-model="input.kind" type="radio" value="do"> Something to do</label>
-      <label><input v-model="input.kind" type="radio" value="have"> Something to have</label>
-    </fieldset>
+    <div class="field">
+      <UiLabel id="kind-label" as="span">What is it?</UiLabel>
+      <UiRadioGroup v-model="input.kind" class="flex flex-wrap gap-x-7 gap-y-0" aria-labelledby="kind-label">
+        <UiLabel class="choice"><UiRadioGroupItem value="do" /> Something to do</UiLabel>
+        <UiLabel class="choice"><UiRadioGroupItem value="have" /> Something to have</UiLabel>
+      </UiRadioGroup>
+    </div>
 
-    <label class="field">
-      Title
-      <input v-model="input.title" type="text" required maxlength="120" autocomplete="off">
-    </label>
+    <div class="field">
+      <UiLabel for="title">Title</UiLabel>
+      <UiInput id="title" v-model="input.title" type="text" required maxlength="120" autocomplete="off" />
+    </div>
 
-    <label class="field">
-      <span>Details <span class="muted">(optional)</span></span>
-      <textarea v-model="input.body" rows="10" maxlength="20000" />
-    </label>
+    <div class="field">
+      <UiLabel for="body">Details <span class="quiet font-normal">(optional)</span></UiLabel>
+      <UiTextarea id="body" v-model="input.body" class="min-h-52" maxlength="20000" />
+    </div>
+
+    <PhotoField v-model="photo" label="Photo" hint="Upright photos fit best." :disabled="saving" />
 
     <p v-if="problem" class="problem" role="alert">{{ problem }}</p>
 
     <div class="actions">
-      <button class="button" :disabled="saving">{{ saving ? 'Saving…' : action }}</button>
-      <NuxtLink to="/admin">Cancel</NuxtLink>
+      <UiButton type="submit" :disabled="saving">{{ saving ? 'Saving…' : action }}</UiButton>
+      <UiButton as-child variant="link"><NuxtLink to="/admin">Cancel</NuxtLink></UiButton>
     </div>
   </form>
 </template>
 
 <style scoped>
-.kinds {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.5rem;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.kinds legend {
-  padding: 0;
-  font-weight: 650;
-}
-
-.kinds label {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
+.choice {
   min-height: 2.75rem;
+  font-weight: 400;
   cursor: pointer;
-}
-
-.kinds input {
-  width: 1.15rem;
-  height: 1.15rem;
-  margin: 0;
-  accent-color: var(--ink);
 }
 </style>
