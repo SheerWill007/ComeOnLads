@@ -3,13 +3,13 @@ import type { NuxtError } from '#app'
 
 const props = defineProps<{ error: NuxtError }>()
 const missing = computed(() => props.error.statusCode === 404)
-useHead({ title: () => (missing.value ? 'Not on the board' : 'Something broke') })
+useHead({ title: () => (missing.value ? 'Not on the wall' : 'Something broke') })
 </script>
 
 <template>
-  <div class="page">
-    <main class="stack">
-      <h1>{{ missing ? 'Not on the board' : 'Something broke' }}</h1>
+  <div>
+    <main class="stack wrap">
+      <h1>{{ missing ? 'Not on the wall' : 'Something broke' }}</h1>
       <p>
         {{
           missing

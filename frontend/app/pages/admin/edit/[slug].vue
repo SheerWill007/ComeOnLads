@@ -15,7 +15,7 @@ async function save(body: PostInput) {
 </script>
 
 <template>
-  <div class="stack">
+  <div class="stack wrap">
     <h1>Edit post</h1>
     <PostForm v-if="post" :post="post" action="Save changes" :save="save" />
   </div>

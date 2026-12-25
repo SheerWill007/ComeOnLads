@@ -1,239 +1,241 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
 /*
- * The shadow board: a workshop wall where every tool has a painted outline,
- * so you can see at a glance what's missing.
- * --paint only ever means "sorted" or "needs your attention".
+ * The captain's study: bottle-green walls with a tailor's pinstripe, pictures
+ * in gilt and walnut, brass nameplates, and wax for whatever is sorted.
+ * --wax only ever means "sorted" or "careful".
  */
 :root {
-  color-scheme: light dark;
-  --board: light-dark(oklch(0.89 0.03 155), oklch(0.26 0.032 162));
-  --hole: light-dark(oklch(0.8 0.035 155), oklch(0.19 0.026 162));
-  --field: light-dark(oklch(0.96 0.014 155), oklch(0.21 0.028 162));
-  --ink: light-dark(oklch(0.25 0.035 162), oklch(0.93 0.022 150));
-  --muted: light-dark(oklch(0.43 0.035 162), oklch(0.76 0.03 155));
-  --line: light-dark(oklch(0.74 0.035 158), oklch(0.39 0.035 162));
-  --paint: light-dark(oklch(0.5 0.19 29), oklch(0.71 0.175 34));
-  --display-leading: 0.98;
+  color-scheme: dark;
 
-  background: var(--board);
-  color: var(--ink);
-  font-family: 'Archivo Variable', 'Arial Narrow', Arial, sans-serif;
-  line-height: 1.5;
-  -webkit-text-size-adjust: 100%;
+  --wall: oklch(0.262 0.035 165);
+  --wall-deep: oklch(0.198 0.028 166);
+  --cream: oklch(0.93 0.026 90);
+  --cream-dim: oklch(0.8 0.032 95);
+  --brass: oklch(0.79 0.095 84);
+  --paper: oklch(0.915 0.032 86);
+  --ink: oklch(0.235 0.025 60);
+  --wax: oklch(0.43 0.16 26);
+  --wax-text: oklch(0.76 0.13 32);
+
+  --edge: clamp(1.1rem, 4vw, 4rem);
+  --header: 4.75rem;
+  --radius: 0rem;
+
+  --linen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='l' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55 .8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .45  .9 0 0 0 -.33'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23l)' opacity='.5'/%3E%3C/svg%3E");
+  --damascus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='900'%3E%3Cfilter id='d' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0045 .011' numOctaves='3' seed='11'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='table' tableValues='.2 .3 .62 .28 .5 .7 .3 .56 .27 .66 .36 .52 .24 .68 .33 .58 .26 .64 .3 .5 .22'/%3E%3CfeFuncG type='table' tableValues='.21 .31 .63 .29 .51 .7 .31 .57 .28 .66 .37 .53 .25 .68 .34 .58 .27 .64 .31 .5 .23'/%3E%3CfeFuncB type='table' tableValues='.21 .31 .61 .29 .5 .68 .31 .55 .28 .64 .37 .51 .25 .66 .34 .56 .27 .62 .31 .49 .23'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23d)'/%3E%3Crect width='100%' height='100%' fill='%23101815' opacity='.34'/%3E%3C/svg%3E");
+  --chart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 1200'%3E%3Cg fill='none' stroke='%233b2a16'%3E%3Cpath d='M600 420L2000 420M600 420L1973 693M600 420L1893 956M600 420L1764 1198M600 420L1590 1410M600 420L1378 1584M600 420L1136 1713M600 420L873 1793M600 420L600 1820M600 420L327 1793M600 420L64 1713M600 420L-178 1584M600 420L-390 1410M600 420L-564 1198M600 420L-693 956M600 420L-773 693M600 420L-800 420M600 420L-773 147M600 420L-693 -116M600 420L-564 -358M600 420L-390 -570M600 420L-178 -744M600 420L64 -873M600 420L327 -953M600 420L600 -980M600 420L873 -953M600 420L1136 -873M600 420L1378 -744M600 420L1590 -570M600 420L1764 -358M600 420L1893 -116M600 420L1973 147' stroke-width='1' opacity='.34'/%3E%3Ccircle cx='600' cy='420' r='175'/%3E%3Ccircle cx='600' cy='420' r='186' stroke-width='5' stroke-dasharray='2 10'/%3E%3Ccircle cx='600' cy='420' r='420' opacity='.35'/%3E%3Cpath d='M-20 960c140-60 190 20 300-30s90-160 210-150 120 110 240 90 130-120 250-110 130 90 250 40V1220H-20Z' fill='%23c9b386' fill-opacity='.55' stroke-width='2.5'/%3E%3Cpath d='M-20 940c140-60 190 20 300-30s90-160 210-150 120 110 240 90 130-120 250-110 130 90 250 40' opacity='.4'/%3E%3Cpath d='M-20 922c140-60 190 20 300-30s90-160 210-150 120 110 240 90 130-120 250-110 130 90 250 40' opacity='.22'/%3E%3C/g%3E%3Cpath d='M600.0 270.0L609.9 396.0L667.9 352.1L624.0 410.1L750.0 420.0L624.0 429.9L667.9 487.9L609.9 444.0L600.0 570.0L590.1 444.0L532.1 487.9L576.0 429.9L450.0 420.0L576.0 410.1L532.1 352.1L590.1 396.0Z' fill='%237d1f1b'/%3E%3C/svg%3E");
+
+  /* The names shadcn's components go by. */
+  --background: var(--wall-deep);
+  --foreground: var(--cream);
+  --primary: var(--brass);
+  --primary-foreground: var(--ink);
+  --secondary: var(--wall);
+  --secondary-foreground: var(--cream);
+  --muted: var(--wall);
+  --muted-foreground: var(--cream-dim);
+  --accent: color-mix(in oklch, var(--brass) 18%, var(--wall));
+  --accent-foreground: var(--cream);
+  --destructive: var(--wax);
+  --border: color-mix(in oklch, var(--brass) 45%, var(--wall));
+  --input: color-mix(in oklch, var(--cream) 55%, var(--wall));
+  --ring: var(--brass);
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+@theme inline {
+  --font-sans: 'EB Garamond Variable', Garamond, Georgia, serif;
+  --font-display: 'IM Fell Double Pica', 'EB Garamond Variable', Georgia, serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: 0rem;
+  --radius-md: 0rem;
+  --radius-lg: 0rem;
 }
 
-body,
-h1,
-h2,
-p {
-  margin: 0;
+/* Registered so that it can be animated: how far colour has spread on a print. */
+@property --reach {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
 }
 
-h1,
-h2 {
-  font-stretch: 62%;
-  font-weight: 900;
-  line-height: var(--display-leading);
-  letter-spacing: 0.005em;
-  overflow-wrap: break-word;
-  text-wrap: balance;
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    background: var(--wall);
+    scrollbar-color: color-mix(in oklch, var(--brass) 60%, var(--wall)) var(--wall-deep);
+  }
+
+  body {
+    background:
+      repeating-linear-gradient(
+        90deg,
+        transparent 0 53px,
+        color-mix(in oklch, var(--cream) 9%, transparent) 53px 54px
+      ),
+      radial-gradient(120vw 80rem at 50% 0, color-mix(in oklch, var(--wall) 82%, #4d7a62), var(--wall) 70%);
+    color: var(--cream);
+    font-family: var(--font-sans);
+    font-size: 1.125rem;
+    line-height: 1.55;
+    font-optical-sizing: auto;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.018em;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  h1 {
+    font-size: clamp(3rem, 7.5vw, 6rem);
+    line-height: 0.98;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+  }
+
+  main p a,
+  .prose-link {
+    text-decoration: underline;
+    text-decoration-color: var(--brass);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--brass);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--brass);
+    color: var(--ink);
+  }
 }
 
-h1 {
-  font-size: clamp(3rem, 11vw, 6.5rem);
+/*
+ * A picture frame. Each side of a border catches the light differently, and the
+ * browser mitres the corners. Three nested ones make a moulding.
+ */
+.moulding {
+  --size: 1.2rem;
+  border: var(--size) solid;
+  border-color: var(--lit) var(--side) var(--dark) var(--soft);
+  outline: 1px solid rgb(0 0 0 / 0.55);
+  box-shadow:
+    0 0 0 calc(var(--size) * 0.2) var(--back),
+    0 1.6rem 2.6rem -0.5rem rgb(0 0 0 / 0.62),
+    0 0.4rem 0.6rem rgb(0 0 0 / 0.4);
 }
 
-a {
-  color: inherit;
-  text-underline-offset: 0.2em;
+.moulding::before,
+.moulding::after {
+  position: absolute;
+  border: calc(var(--size) * 0.2) solid;
+  content: '';
+  pointer-events: none;
 }
 
-:focus-visible {
-  outline: 3px solid var(--paint);
-  outline-offset: 3px;
+.moulding::before {
+  inset: calc(var(--size) * -1);
+  border-color: var(--soft) var(--dark) var(--side) var(--lit);
 }
 
-::selection {
-  background: var(--ink);
-  color: var(--board);
+.moulding::after {
+  z-index: 1;
+  inset: calc(var(--size) * -0.2);
+  border-color: #6d5120 #a47c37 #f3dca0 #87662b;
 }
 
-/* A painted outline that gets filled in once it's sorted. */
-.outline {
-  color: var(--board);
-  -webkit-text-stroke: 0.06em var(--ink);
-  paint-order: stroke fill;
-  letter-spacing: 0.03em;
-  text-decoration: none;
-  transition: color 0.25s ease-out, -webkit-text-stroke-color 0.25s ease-out;
+.gilt {
+  --lit: #e3c27a;
+  --soft: #c79d50;
+  --side: #96702f;
+  --dark: #72521f;
+  --back: #4e3714;
 }
 
-a.outline:hover {
-  color: var(--hole);
+.walnut {
+  --lit: #7d4f30;
+  --soft: #643b22;
+  --side: #472716;
+  --dark: #34190d;
+  --back: #1f0f08;
 }
 
-.outline.painted,
-a.outline.painted:hover {
-  color: var(--paint);
-  /* Keep the stroke off painted letters, or it closes up their gaps. */
-  -webkit-text-stroke-color: transparent;
+.ebony {
+  --lit: #3f3a35;
+  --soft: #2c2825;
+  --side: #1b1816;
+  --dark: #110f0e;
+  --back: #080706;
 }
 
-.page {
-  display: flex;
-  flex-direction: column;
-  max-width: 68rem;
-  min-height: 100svh;
-  margin-inline: auto;
-  padding-inline: clamp(1.1rem, 4vw, 3rem);
-}
-
-.page main {
-  flex: 1;
-  padding-bottom: 4rem;
-}
-
-.top {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0 1.5rem;
-  padding-top: 0.75rem;
-}
-
-.top a,
-.bottom a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-}
-
-.top nav {
-  display: flex;
-  gap: 1.25rem;
-}
-
-.name {
-  font-weight: 750;
-  text-decoration: none;
-}
-
-.bottom {
-  padding-block: 1rem;
-  color: var(--muted);
+.wrap {
+  padding-inline: var(--edge);
 }
 
 .stack {
   display: grid;
   align-content: start;
-  gap: 1.5rem;
-  padding-top: clamp(1.5rem, 5vw, 3.5rem);
-}
-
-.stack h1 {
-  font-size: clamp(2.75rem, 8vw, 4.5rem);
+  gap: 2rem;
+  max-width: 66rem;
+  margin-inline: auto;
+  padding-block: clamp(2rem, 6vw, 5rem) 6rem;
 }
 
 .form {
   display: grid;
-  gap: 1.5rem;
-  max-width: 40rem;
+  gap: 1.75rem;
+  max-width: 42rem;
 }
 
 .field {
   display: grid;
-  gap: 0.4rem;
-  font-weight: 650;
-}
-
-.field input,
-.field textarea {
-  width: 100%;
-  padding: 0.7rem 0.8rem;
-  border: 2px solid var(--ink);
-  border-radius: 0;
-  background: var(--field);
-  color: var(--ink);
-  font: inherit;
-  font-weight: 400;
-}
-
-.field textarea {
-  resize: vertical;
+  gap: 0.5rem;
 }
 
 .actions {
-  display: inline-flex;
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 1.25rem;
+  gap: 0.75rem 1.25rem;
 }
 
-.button {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  padding: 0.5rem 1.25rem;
-  border: 2px solid var(--ink);
-  border-radius: 0;
-  background: var(--ink);
-  color: var(--board);
-  font: inherit;
-  font-weight: 700;
-  text-decoration: none;
-  cursor: pointer;
+.quiet {
+  color: var(--cream-dim);
 }
 
-.button:hover {
-  background: transparent;
-  color: var(--ink);
-}
-
-.button:disabled {
-  opacity: 0.6;
-  cursor: progress;
-}
-
-.link {
-  min-height: 2.75rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  cursor: pointer;
-}
-
-.muted {
-  color: var(--muted);
-  font-weight: 400;
-}
-
-.danger,
 .problem {
-  color: var(--paint);
-  font-weight: 650;
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  color: var(--wax-text);
+  font-weight: 600;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
     transition: none !important;
   }
 }

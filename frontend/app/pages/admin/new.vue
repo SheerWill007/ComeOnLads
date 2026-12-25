@@ -9,7 +9,7 @@ async function save(body: PostInput) {
 </script>
 
 <template>
-  <div class="stack">
+  <div class="stack wrap">
     <h1>New post</h1>
     <PostForm action="Post it" :save="save" />
   </div>
