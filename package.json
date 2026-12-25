@@ -11,7 +11,8 @@
     "lint": "npm run lint -w backend",
     "test": "npm run test -w backend",
     "test:e2e": "npm run test:e2e -w backend",
-    "typecheck": "npm run typecheck -w frontend"
+    "typecheck": "npm run typecheck -w frontend",
+    "db:migrate": "npm run db:migrate -w backend"
   },
   "devDependencies": {
     "concurrently": "^10.1.0"

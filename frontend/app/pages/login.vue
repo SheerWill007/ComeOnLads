@@ -25,9 +25,9 @@ async function submit() {
 </script>
 
 <template>
-  <div class="stack wrap">
+  <div class="paper"><div class="stack wrap">
     <h1>Sign in</h1>
-    <p>Only needed to post. Reading the list is open to everyone.</p>
+    <p>Only the owner needs to. Everything on the site is free to read.</p>
     <form class="form" @submit.prevent="submit">
       <div class="field">
         <UiLabel for="password">Password</UiLabel>
@@ -38,5 +38,5 @@ async function submit() {
         <UiButton type="submit" :disabled="sending">{{ sending ? 'Signing in…' : 'Sign in' }}</UiButton>
       </div>
     </form>
-  </div>
+  </div></div>
 </template>

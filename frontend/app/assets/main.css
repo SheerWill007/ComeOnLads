@@ -1,33 +1,41 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
+/* .wall and .paper say what's dark here, never the visitor's own setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /*
  * The captain's study: bottle-green walls with a tailor's pinstripe, pictures
- * in gilt and walnut, brass nameplates, and wax for whatever is sorted.
- * --wax only ever means "sorted" or "careful".
+ * in gilt, and ivory paper for anything to be read. The walls are the default,
+ * and .paper turns whatever is inside it into a page.
+ * --wax only ever means "sealed" or "careful".
  */
 :root {
-  color-scheme: dark;
-
   --wall: oklch(0.262 0.035 165);
   --wall-deep: oklch(0.198 0.028 166);
   --cream: oklch(0.93 0.026 90);
-  --cream-dim: oklch(0.8 0.032 95);
+  --cream-dim: oklch(0.88 0.03 95);
   --brass: oklch(0.79 0.095 84);
   --paper: oklch(0.915 0.032 86);
   --ink: oklch(0.235 0.025 60);
   --wax: oklch(0.43 0.16 26);
-  --wax-text: oklch(0.76 0.13 32);
 
   --edge: clamp(1.1rem, 4vw, 4rem);
   --header: 4.75rem;
   --radius: 0rem;
 
+  --pinstripe: repeating-linear-gradient(
+    90deg,
+    transparent 0 53px,
+    color-mix(in oklch, var(--cream) 9%, transparent) 53px 54px
+  );
   --linen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='l' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55 .8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .45  .9 0 0 0 -.33'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23l)' opacity='.5'/%3E%3C/svg%3E");
-  --damascus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='900'%3E%3Cfilter id='d' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0045 .011' numOctaves='3' seed='11'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='table' tableValues='.2 .3 .62 .28 .5 .7 .3 .56 .27 .66 .36 .52 .24 .68 .33 .58 .26 .64 .3 .5 .22'/%3E%3CfeFuncG type='table' tableValues='.21 .31 .63 .29 .51 .7 .31 .57 .28 .66 .37 .53 .25 .68 .34 .58 .27 .64 .31 .5 .23'/%3E%3CfeFuncB type='table' tableValues='.21 .31 .61 .29 .5 .68 .31 .55 .28 .64 .37 .51 .25 .66 .34 .56 .27 .62 .31 .49 .23'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23d)'/%3E%3Crect width='100%' height='100%' fill='%23101815' opacity='.34'/%3E%3C/svg%3E");
-  --chart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 1200'%3E%3Cg fill='none' stroke='%233b2a16'%3E%3Cpath d='M600 420L2000 420M600 420L1973 693M600 420L1893 956M600 420L1764 1198M600 420L1590 1410M600 420L1378 1584M600 420L1136 1713M600 420L873 1793M600 420L600 1820M600 420L327 1793M600 420L64 1713M600 420L-178 1584M600 420L-390 1410M600 420L-564 1198M600 420L-693 956M600 420L-773 693M600 420L-800 420M600 420L-773 147M600 420L-693 -116M600 420L-564 -358M600 420L-390 -570M600 420L-178 -744M600 420L64 -873M600 420L327 -953M600 420L600 -980M600 420L873 -953M600 420L1136 -873M600 420L1378 -744M600 420L1590 -570M600 420L1764 -358M600 420L1893 -116M600 420L1973 147' stroke-width='1' opacity='.34'/%3E%3Ccircle cx='600' cy='420' r='175'/%3E%3Ccircle cx='600' cy='420' r='186' stroke-width='5' stroke-dasharray='2 10'/%3E%3Ccircle cx='600' cy='420' r='420' opacity='.35'/%3E%3Cpath d='M-20 960c140-60 190 20 300-30s90-160 210-150 120 110 240 90 130-120 250-110 130 90 250 40V1220H-20Z' fill='%23c9b386' fill-opacity='.55' stroke-width='2.5'/%3E%3Cpath d='M-20 940c140-60 190 20 300-30s90-160 210-150 120 110 240 90 130-120 250-110 130 90 250 40' opacity='.4'/%3E%3Cpath d='M-20 922c140-60 190 20 300-30s90-160 210-150 120 110 240 90 130-120 250-110 130 90 250 40' opacity='.22'/%3E%3C/g%3E%3Cpath d='M600.0 270.0L609.9 396.0L667.9 352.1L624.0 410.1L750.0 420.0L624.0 429.9L667.9 487.9L609.9 444.0L600.0 570.0L590.1 444.0L532.1 487.9L576.0 429.9L450.0 420.0L576.0 410.1L532.1 352.1L590.1 396.0Z' fill='%237d1f1b'/%3E%3C/svg%3E");
+}
 
-  /* The names shadcn's components go by. */
+/* The names shadcn's components go by, on the wall. */
+:root,
+.wall {
+  color-scheme: dark;
   --background: var(--wall-deep);
   --foreground: var(--cream);
   --primary: var(--brass);
@@ -42,6 +50,35 @@
   --border: color-mix(in oklch, var(--brass) 45%, var(--wall));
   --input: color-mix(in oklch, var(--cream) 55%, var(--wall));
   --ring: var(--brass);
+  /* Gold that can be read: brass on the wall, and a darker one on paper. */
+  --gilt-text: var(--brass);
+  --problem: oklch(0.87 0.07 32);
+}
+
+/* No background: the wall itself, or the film playing on it, shows through. */
+.wall {
+  color: var(--foreground);
+}
+
+.paper {
+  color-scheme: light;
+  --background: oklch(0.985 0.012 90);
+  --foreground: var(--ink);
+  --primary: var(--wall);
+  --primary-foreground: var(--cream);
+  --secondary: oklch(0.925 0.028 88);
+  --secondary-foreground: var(--ink);
+  --muted: oklch(0.925 0.028 88);
+  --muted-foreground: oklch(0.46 0.03 70);
+  --accent: oklch(0.9 0.035 88);
+  --accent-foreground: var(--ink);
+  --border: oklch(0.83 0.04 84);
+  --input: oklch(0.6 0.035 80);
+  --ring: oklch(0.42 0.06 165);
+  --gilt-text: oklch(0.49 0.085 72);
+  --problem: oklch(0.46 0.17 27);
+  background: oklch(0.955 0.02 88);
+  color: var(--foreground);
 }
 
 @theme inline {
@@ -66,31 +103,21 @@
   --radius-lg: 0rem;
 }
 
-/* Registered so that it can be animated: how far colour has spread on a print. */
-@property --reach {
-  syntax: '<percentage>';
-  inherits: true;
-  initial-value: 0%;
-}
-
 @layer base {
   * {
     border-color: var(--border);
   }
 
   html {
-    background: var(--wall);
+    background:
+      var(--pinstripe),
+      radial-gradient(120vw 80rem at 50% 0, color-mix(in oklch, var(--wall) 82%, #4d7a62), var(--wall) 70%),
+      var(--wall);
     scrollbar-color: color-mix(in oklch, var(--brass) 60%, var(--wall)) var(--wall-deep);
   }
 
+  /* No background here: it would cover the film that plays on the wall. */
   body {
-    background:
-      repeating-linear-gradient(
-        90deg,
-        transparent 0 53px,
-        color-mix(in oklch, var(--cream) 9%, transparent) 53px 54px
-      ),
-      radial-gradient(120vw 80rem at 50% 0, color-mix(in oklch, var(--wall) 82%, #4d7a62), var(--wall) 70%);
     color: var(--cream);
     font-family: var(--font-sans);
     font-size: 1.125rem;
@@ -99,7 +126,8 @@
   }
 
   h1,
-  h2 {
+  h2,
+  h3 {
     font-family: var(--font-display);
     font-weight: 400;
     letter-spacing: -0.018em;
@@ -108,8 +136,18 @@
   }
 
   h1 {
-    font-size: clamp(3rem, 7.5vw, 6rem);
-    line-height: 0.98;
+    font-size: clamp(2.6rem, 5.4vw, 4.6rem);
+    line-height: 1.02;
+  }
+
+  h2 {
+    font-size: clamp(1.9rem, 3.2vw, 2.7rem);
+    line-height: 1.1;
+  }
+
+  h3 {
+    font-size: 1.55rem;
+    line-height: 1.15;
   }
 
   a {
@@ -123,7 +161,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--brass);
+    outline: 3px solid var(--ring);
     outline-offset: 3px;
   }
 
@@ -175,31 +213,66 @@
   --back: #4e3714;
 }
 
-.walnut {
-  --lit: #7d4f30;
-  --soft: #643b22;
-  --side: #472716;
-  --dark: #34190d;
-  --back: #1f0f08;
-}
-
-.ebony {
-  --lit: #3f3a35;
-  --soft: #2c2825;
-  --side: #1b1816;
-  --dark: #110f0e;
-  --back: #080706;
-}
-
 .wrap {
   padding-inline: var(--edge);
+}
+
+/* The width everything on a page lines up to. */
+.measure {
+  width: min(100% - 2 * var(--edge), 80rem);
+  margin-inline: auto;
+}
+
+/* The top of a page that lists things. */
+.page-head {
+  display: grid;
+  gap: 1rem;
+  padding-block: clamp(2.5rem, 6vw, 5rem) clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.page-head > p {
+  max-width: 46ch;
+  color: var(--muted-foreground);
+  font-size: 1.35rem;
+  line-height: 1.45;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18.5rem), 1fr));
+  gap: 3rem clamp(1.5rem, 3vw, 2.75rem);
+}
+
+.page-end {
+  padding-bottom: clamp(4rem, 9vw, 8rem);
+}
+
+/* A thin gold line around a mount, for pictures too small for a moulding. */
+.mounted {
+  border: 1px solid color-mix(in oklch, var(--gilt-text) 60%, transparent);
+  padding: 0.4rem;
+  background: var(--background);
+}
+
+.kicker {
+  color: var(--gilt-text);
+  font-size: 1.05rem;
+  font-style: italic;
+}
+
+.kicker a {
+  text-decoration: none;
+}
+
+.kicker a:hover {
+  text-decoration: underline;
 }
 
 .stack {
   display: grid;
   align-content: start;
   gap: 2rem;
-  max-width: 66rem;
+  max-width: 72rem;
   margin-inline: auto;
   padding-block: clamp(2rem, 6vw, 5rem) 6rem;
 }
@@ -223,11 +296,11 @@
 }
 
 .quiet {
-  color: var(--cream-dim);
+  color: var(--muted-foreground);
 }
 
 .problem {
-  color: var(--wax-text);
+  color: var(--problem);
   font-weight: 600;
 }
 
@@ -237,5 +310,202 @@
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* The words of an article, and of the editor that writes them. */
+.prose {
+  display: grid;
+  grid-template-columns: minmax(0, 42rem);
+  gap: 1.35rem;
+  justify-content: center;
+  font-size: 1.3rem;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+.prose h2 {
+  margin-top: 1.6rem;
+  font-size: clamp(1.95rem, 3vw, 2.4rem);
+}
+
+.prose h3 {
+  margin-top: 0.8rem;
+}
+
+.prose :is(aside, article) h3 {
+  margin-top: 0;
+}
+
+.prose > p a,
+.prose :is(li, blockquote, td) a:not([data-slot]) {
+  text-decoration: underline;
+  text-decoration-color: var(--gilt-text);
+}
+
+.prose :is(ul, ol) {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.prose > ul:not(.checklist),
+.prose li > ul,
+.prose .ProseMirror > ul:not([data-type]) {
+  padding-left: 1.4rem;
+  list-style: disc;
+}
+
+.prose > ol,
+.prose li > ol,
+.prose .ProseMirror > ol {
+  padding-left: 1.6rem;
+  list-style: decimal;
+}
+
+.prose li::marker {
+  color: var(--gilt-text);
+}
+
+.prose li > :is(p, div) > p + p {
+  margin-top: 0.5rem;
+}
+
+.prose blockquote {
+  padding: 0.4rem 0 0.4rem 1.6rem;
+  border-left: 3px solid var(--gilt-text);
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  line-height: 1.35;
+}
+
+.prose hr {
+  width: 7rem;
+  margin: 1rem auto;
+  border-top: 1px solid var(--gilt-text);
+}
+
+.prose figcaption {
+  padding-top: 0.6rem;
+  color: var(--muted-foreground);
+  font-size: 1.1rem;
+  font-style: italic;
+}
+
+.prose .checklist label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.85rem;
+  cursor: pointer;
+}
+
+.prose input[type='checkbox'] {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.42em;
+  accent-color: var(--wall);
+}
+
+.prose .checklist :checked + div {
+  color: var(--muted-foreground);
+  text-decoration: line-through;
+}
+
+.prose .table,
+.prose .tableWrapper {
+  overflow-x: auto;
+}
+
+.prose table:not(.scroll > table) {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1.15rem;
+  line-height: 1.4;
+}
+
+.prose :is(.table, .tableWrapper) :is(td, th) {
+  min-width: 7rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose :is(.table, .tableWrapper) th {
+  background: var(--secondary);
+  font-weight: 600;
+}
+
+.prose .group {
+  display: grid;
+  gap: 1.25rem;
+  margin-block: 0.75rem;
+}
+
+.prose .tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: 2rem;
+  font-size: 1.1rem;
+  line-height: 1.45;
+}
+
+/* Pictures and products reach a little past the words. */
+@media (min-width: 60rem) {
+  .prose > .wide {
+    width: 52rem;
+    justify-self: center;
+  }
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+.check input {
+  width: 1.2rem;
+  height: 1.2rem;
+  accent-color: var(--wall);
+}
+
+.select {
+  width: 100%;
+  height: 3rem;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--input);
+  background: var(--background);
+  font-size: 1.125rem;
+}
+
+.editing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 21rem;
+  align-items: start;
+  gap: 2.5rem clamp(2rem, 4vw, 4rem);
+}
+
+.editing > .form {
+  max-width: none;
+}
+
+.side {
+  display: grid;
+  gap: 1.75rem;
+  padding-left: clamp(1.25rem, 2vw, 2rem);
+  border-left: 1px solid var(--border);
+}
+
+@media (max-width: 64rem) {
+  .editing {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side {
+    padding: 2rem 0 0;
+    border: 0;
+    border-top: 1px solid var(--border);
   }
 }

@@ -1,32 +1,36 @@
 # ComeOnLads
 
-The things a grown man needs to do, and the things he needs to have.
+A better way to live.
 
-![The home page: a tall ship in a gilt frame on a dark green wall, above the words "Come on, lads."](docs/home.jpg)
+![The home page: a tall ship in a gilt frame on a dark green wall, above the words "Come on, lads. Make something of yourself."](docs/home.jpg)
 
-ComeOnLads is a website with one author and two lists: **To do** and **To have**. Anyone can read them and tick off what they've sorted, with no account needed. Only the owner can post.
+ComeOnLads is a publication that helps men look after themselves. It teaches practical skills, explains what's worth knowing, and recommends the things worth owning. It teaches first and recommends second.
 
 **Site:** https://comeonlads.vercel.app
 
-## What it does
+## What's on it
 
-**For visitors**
+**For readers**
 
-- See the newest posts on the home page, and each full list at `/do` and `/have`. Every post has its own page.
-- Stamp a wax seal on anything that's sorted. Seals are saved in the visitor's own browser and never sent anywhere.
-- Watch the ship at the top set more sail as more gets sorted.
+- **Journal, Buying Guides** and **Skills & Knowledge:** articles, sorted by subject and tag.
+- **Essentials:** recommended products, each with the reason it's there and a link to a shop that sells it. Nothing is sold on the site.
+- **Collections:** sets of products for one purpose, such as a first toolkit.
+- Search across all of it.
+- A wax seal to stamp on what they've learned or own. Seals stay in the reader's browser and are never sent anywhere.
 
-**For the owner**
+**For the owner**, at `/login`
 
-- Sign in at `/login` with one password. There are no usernames or sign-ups.
-- Write, edit and delete posts, with or without a photo.
-- Hang a photo at the top of the site in place of the ship.
+- An article editor with headings, photos, checklists, tables, quotes, related articles and product recommendations.
+- One record for each product. Change its photo, description or shop link once, and it changes everywhere.
+- Drafts, previews and scheduled dates. Nothing is public until it's published.
+- Control of the front page, sections, categories, tags, and how each page looks in search results and shared links.
 
 ## Built with
 
 | Part | Tools |
 | --- | --- |
 | Frontend | [Nuxt 4](https://nuxt.com), Vue 3, Tailwind CSS 4, [shadcn-vue](https://www.shadcn-vue.com) |
+| Editor | [Tiptap](https://tiptap.dev) |
 | 3D and motion | [Three.js](https://threejs.org), [GSAP](https://gsap.com), [Lenis](https://github.com/darkroomengineering/lenis) |
 | Backend | [NestJS 12](https://nestjs.com), Postgres, Zod |
 | Tests | Vitest |
@@ -49,16 +53,7 @@ Open `backend/.env` and set `ADMIN_PASSWORD` to the password you want to sign in
 npm run dev
 ```
 
-The site is at http://localhost:3000 and the API is at http://localhost:3001/api. The list starts empty, so sign in at http://localhost:3000/login and add the first post.
-
-## Posting
-
-After you sign in, **New post** appears in the menu. The person icon opens your posts, where you can edit or delete them and change the picture at the top of the site.
-
-- **Photos:** upright ones fit the frames best. They're shrunk in the browser before upload, which also removes the location a phone saves in them.
-- **No photo:** the post gets a plate lettered with its title, on paper for things to do and patterned steel for things to have.
-- **Links:** a post keeps its address when you change its title, so shared links still work.
-- **Signing out:** you stay signed in for 30 days. Changing `ADMIN_PASSWORD` signs out every device.
+The site is at http://localhost:3000 and the API is at http://localhost:3001/api. It starts with sections and categories but no articles, so sign in at http://localhost:3000/login and write one.
 
 ## Commands
 
@@ -72,6 +67,7 @@ Run these from the project's main folder.
 | `npm run test:e2e` | Run the backend end-to-end tests |
 | `npm run lint` | Lint the backend |
 | `npm run typecheck` | Type-check the frontend |
+| `npm run db:migrate` | Update the database in `DATABASE_URL`, or the built-in one |
 
 ## Settings
 
@@ -81,52 +77,73 @@ Run these from the project's main folder.
 | `DATABASE_URL` | backend | None. Uses the built-in database locally, and is required in production. |
 | `PORT` | both | `3000` for the frontend and `3001` for the backend. `npm run dev` always uses `3001` for the backend. |
 | `NUXT_API_URL` | frontend | `http://localhost:3001` |
+| `NUXT_PUBLIC_SITE_URL` | frontend | The site's Vercel address. Set it when the site has its own domain, with `https://` and no slash at the end. |
 
 ## How it fits together
 
 ```text
 frontend/
-  app/pages/         the pages
-  app/components/    frames, seals, plates and forms (shadcn-vue parts in ui/)
+  app/pages/         the public pages, and the dashboard in admin/
+  app/components/    cards, frames and forms (shadcn-vue parts in ui/)
+  app/editor/        the article editor and its blocks
   app/three/         the ship, the sea and the brushstrokes
-  app/plugins/       GSAP and smooth scrolling
-  server/api/        passes every /api request on to the backend
+  server/            passes /api on to the backend, and makes the sitemap
 backend/
-  src/posts/         the two lists
-  src/images/        photos
-  src/site/          the picture at the top of the site
-  src/auth/          sign-in
+  src/articles/      articles, and the rules for what they can contain
+  src/products/      products and their alternatives
+  src/collections/   sets of products
+  src/labels/        sections, categories and tags
+  src/home/          the front page and site settings
+  src/database/      the connection, and every change to the database
   test/              end-to-end tests
 ```
 
-The browser only ever talks to the frontend, which forwards `/api/*` to the backend. Posts and photos are both kept in Postgres, and the backend creates its tables the first time it starts.
+The browser only ever talks to the frontend, which forwards `/api/*` to the backend. Addresses under `/api/admin` need the owner to be signed in. All the others return published content only, through one rule in `src/common/publishing.ts`.
 
-### API
+### The database
 
-| Route | Who | What it does |
-| --- | --- | --- |
-| `GET /api/posts` | anyone | List every post, newest first |
-| `GET /api/posts/:slug` | anyone | Read one post |
-| `POST /api/posts` | owner | Add a post |
-| `PUT /api/posts/:slug` | owner | Change a post |
-| `DELETE /api/posts/:slug` | owner | Delete a post |
-| `GET /api/images/:id` | anyone | Get a photo |
-| `POST /api/images` | owner | Upload a JPEG, PNG or WebP, up to 4 MB |
-| `GET /api/site` | anyone | Get the picture at the top of the site |
-| `PUT /api/site` | owner | Change that picture |
-| `POST /api/auth/login` | anyone | Sign in, limited to 10 tries a minute |
-| `POST /api/auth/logout` | anyone | Sign out |
-| `GET /api/auth/me` | anyone | Check whether you're signed in |
-| `GET /api/health` | anyone | Check that the backend is running |
+```mermaid
+erDiagram
+  content_types ||--o{ articles : "is the section of"
+  categories |o--o{ articles : "is the subject of"
+  articles }o--o{ tags : "has"
+  articles }o--o{ products : "recommends"
+  product_categories |o--o{ products : "groups"
+  products }o--o{ products : "has cheaper or dearer alternatives"
+  collections }o--o{ products : "contains, in order"
+```
+
+An article's content is a tree of blocks, saved as JSON. A product block holds only the product's number, so the page always shows the product as it is now. When an article is saved, the products and photos it uses are also recorded in tables of their own, which is why a product in use can't be deleted.
+
+### Adding to it
+
+- **A section, category or tag** needs no code. Add it in the dashboard, and it gets its own page.
+- **A kind of block** goes in three places: the rules in `backend/src/articles/content.ts`, the editor in `frontend/app/editor/extensions.ts`, and the page in `frontend/app/components/ArticleBody.ts`.
+- **A change to the database** is a new file in `backend/src/database/migrations`, listed in its `index.ts`. Never edit one that has already been used.
+
+### When the database gets updated
+
+| Where | What happens |
+| --- | --- |
+| Your own machine, built-in database | Updated when the backend starts |
+| The live site on Vercel | Updated when a new production deployment starts |
+| Preview deployments, or any computer with `DATABASE_URL` set | Never updated. The backend stops and says what's missing, until you run `npm run db:migrate`. |
+
+Each update either finishes or leaves the database as it was.
 
 ## Design
 
-The site is a captain's study: a living oil painting of a tall ship, with every post hung around it in a frame.
+The front page opens on a living oil painting of a tall ship, hung in a gilt frame on a bottle-green wall. Everything to be read is on ivory paper, with thin gold lines around the pictures.
 
-- The ship and the sea are built in code and repainted with brushstrokes as they move. If a screen can't keep up, the painting is drawn at a smaller size.
-- Photos look like engravings until you hover over them and the colour returns. On a touch screen, it returns as you scroll.
-- Visitors who ask for reduced motion get a still painting and ordinary scrolling.
+- The ship and the sea are built in code and repainted with brushstrokes as they move. The more a reader has sealed, the more sail she carries. The owner can hang their own picture there instead.
+- Two silent films by James Purdey & Sons play on the wall of the front page, used with permission. They're in `frontend/public/films`, start after the page has loaded, and can be paused. Phones get smaller files, and without the files the wall is plain.
+- Visitors who ask for reduced motion or less data get no film unless they press play. Reduced motion also gives a still painting and ordinary scrolling.
 - The lettering is IM Fell Double Pica for headings and EB Garamond for reading.
+- Colours are set once in `frontend/app/assets/main.css`: `.wall` is the green, and `.paper` is the ivory.
+
+## Affiliate links
+
+Mark a product's link as an affiliate link and the site does the rest: the words "Affiliate link" beside it, a disclosure before the first one on any page, and a `sponsored` tag for search engines. The disclosure's wording is in the dashboard, under **Front page**.
 
 ## Deploying
 
@@ -141,5 +158,5 @@ Redeploy after adding them.
 
 ## Credits
 
-- `TiltCard` and `MagnifyingGlass` are adapted from [Aceternity UI](https://ui.aceternity.com) by way of [Inspira UI](https://github.com/unovue/inspira-ui) (MIT).
+- `MagnifyingGlass` is adapted from [Aceternity UI](https://ui.aceternity.com) by way of [Inspira UI](https://github.com/unovue/inspira-ui) (MIT).
 - `FluidTabs` and `SaveToggle` are adapted from [Watermelon UI](https://github.com/WatermelonCorp/watermelon-platform) (MIT).
