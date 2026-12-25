@@ -9,7 +9,11 @@ const route = useRoute()
 const bar = useTemplateRef('bar')
 const marker = useTemplateRef('marker')
 const motion = useMotion()
-const current = computed(() => props.tabs.findIndex(({ to }) => to === route.path))
+// A product or collection belongs under Essentials, and an article under its section.
+const here = computed(() => route.path.replace(/^\/(products|collections)\b/, '/essentials'))
+const current = computed(() =>
+  props.tabs.findIndex(({ to }) => here.value === to || (to !== '/' && here.value.startsWith(`${to}/`))),
+)
 
 function place(slide: boolean) {
   const { gsap, still } = motion

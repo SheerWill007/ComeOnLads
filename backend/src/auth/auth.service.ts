@@ -7,7 +7,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { createHmac, scryptSync, timingSafeEqual } from 'node:crypto';
-import { Database } from '../database.module.js';
+import { Database } from '../database/database.js';
 
 export const SESSION_COOKIE = 'lads_session';
 export const SESSION_MS = 30 * 24 * 60 * 60 * 1000;

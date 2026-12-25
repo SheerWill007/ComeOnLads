@@ -23,5 +23,19 @@ export default defineNuxtConfig({
   runtimeConfig: {
     // Where the Nest backend runs. Override with NUXT_API_URL.
     apiUrl: 'http://localhost:3001',
+    public: {
+      // The address search engines and shared links should use. Vercel knows its
+      // own, and NUXT_PUBLIC_SITE_URL is for a custom domain.
+      siteUrl: process.env.VERCEL_PROJECT_PRODUCTION_URL
+        ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+        : '',
+    },
+  },
+  routeRules: {
+    // Where the two lists used to be.
+    '/do': { redirect: { to: '/skills', statusCode: 301 } },
+    '/have': { redirect: { to: '/essentials', statusCode: 301 } },
+    // The films are big and never change, so browsers keep them for a month.
+    '/films/**': { headers: { 'Cache-Control': 'public, max-age=2592000' } },
   },
 })

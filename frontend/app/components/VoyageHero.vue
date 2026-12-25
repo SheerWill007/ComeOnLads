@@ -4,15 +4,19 @@ import type { createVoyage } from '~/three/voyage'
 const props = defineProps<{
   /** The owner's own picture, hung in place of the ship. */
   imageId: string | null
-  /** How much of the list is sorted, from 0 to 1. */
+  /** How much the visitor has sealed, from 0 to 1. */
   done: number
+  title: string
+  line: string
+  text: string
 }>()
+
+// The lettering is as big as the title's length allows.
+const letters = computed(() => Math.max(10, props.title.length))
 
 const root = useTemplateRef('root')
 const canvas = useTemplateRef('canvas')
 const picture = useTemplateRef('picture')
-const title = useTemplateRef('title')
-const line = useTemplateRef('line')
 const ready = ref(false)
 const motion = useMotion()
 
@@ -32,10 +36,14 @@ onMounted(async () => {
   })
 
   if (!still) {
+    const size = (name: string) => () => Number(getComputedStyle(root.value!).getPropertyValue(name))
     context = gsap.context(() => {
-      gsap
-        .timeline({
-          defaults: { ease: 'power1.inOut', duration: 1 },
+      gsap.fromTo(
+        picture.value,
+        { scale: size('--picture'), yPercent: -5, y: 0 },
+        {
+          scale: size('--settled'),
+          ease: 'none',
           scrollTrigger: {
             trigger: root.value,
             start: 'top top',
@@ -43,10 +51,8 @@ onMounted(async () => {
             scrub: 0.5,
             invalidateOnRefresh: true,
           },
-        })
-        .to(picture.value, { scale: 0.56, yPercent: -2.2 }, 0)
-        .to(title.value, { scale: 0.5, y: () => innerHeight * (innerWidth < 768 ? -0.085 : -0.045) }, 0)
-        .to(line.value, { opacity: 1, y: 0, duration: 0.35 }, 0.65)
+        },
+      )
     })
   }
 
@@ -75,12 +81,11 @@ onMounted(async () => {
         <div class="varnish" />
         <div class="moulding gilt" />
       </div>
-      <div ref="title" class="title">
-        <h1>Come on, <span>lads.</span></h1>
+      <div class="caption">
+        <h1 :style="{ '--letters': letters }">{{ title }}</h1>
+        <p class="motto">{{ line }}</p>
+        <p v-if="text">{{ text }}</p>
       </div>
-      <p ref="line" class="line">
-        The things a grown man needs to do, and the things he needs to have.
-      </p>
     </div>
   </section>
 </template>
@@ -88,7 +93,10 @@ onMounted(async () => {
 <style scoped>
 /* The section is taller than the screen, and the stage stays put while it scrolls by. */
 .voyage {
-  height: 210svh;
+  /* How big the ship is before scrolling, and after. */
+  --picture: 0.57;
+  --settled: 0.53;
+  height: 135svh;
   margin-top: calc(var(--header) * -1);
 }
 
@@ -102,6 +110,8 @@ onMounted(async () => {
 .picture {
   position: absolute;
   inset: 0;
+  /* Already hanging in its frame, with the film playing around it. */
+  transform: translateY(-5%) scale(var(--picture));
   transform-origin: 50% 36%;
   /* What shows until the ship is painted, or if it can't be. */
   background: linear-gradient(#26474f, #a9b7a4 48%, #1d5353 52%, #08272b);
@@ -139,41 +149,43 @@ canvas.ready {
   inset: calc(var(--size) * -1);
 }
 
-.title {
+.caption {
   position: absolute;
-  inset: auto 0 clamp(1.25rem, 4svh, 3rem);
-  transform-origin: 50% 100%;
-  color: var(--cream);
+  inset: auto 1.25rem clamp(0.9rem, 2.6svh, 2rem);
+  color: var(--cream-dim);
+  font-size: clamp(1.1rem, 1.4vw, 1.3rem);
   text-align: center;
-  will-change: transform;
 }
 
 h1 {
-  font-size: min(15.6vw, 32svh);
-  line-height: 0.92;
+  margin-bottom: 0.12em;
+  color: var(--cream);
+  font-size: max(2.4rem, min(calc(118vw / var(--letters)), 13.5svh));
+  line-height: 0.95;
   letter-spacing: -0.025em;
   text-shadow: 0 0.02em 0.16em rgb(4 16 16 / 0.55);
 }
 
-.line {
-  position: absolute;
-  inset: auto 1.25rem clamp(0.9rem, 2.6svh, 2rem);
-  color: var(--cream-dim);
-  font-size: clamp(1.1rem, 1.6vw, 1.45rem);
-  font-style: italic;
-  text-align: center;
-  opacity: 0;
-  translate: 0 0;
-  transform: translateY(0.75rem);
+.motto {
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 2.6vw, 2.3rem);
+  line-height: 1.2;
 }
 
 @media (max-width: 48rem) {
-  h1 {
-    font-size: min(24.5vw, 21svh);
+  .voyage {
+    --picture: 0.52;
+    --settled: 0.5;
   }
 
-  h1 span {
-    display: block;
+  /* Leaves room for the button that pauses the film. */
+  .caption {
+    bottom: 4.25rem;
+  }
+
+  h1 {
+    font-size: max(2.4rem, min(calc(185vw / var(--letters)), 13.5svh));
   }
 }
 
@@ -184,16 +196,7 @@ h1 {
   }
 
   .picture {
-    transform: translateY(-2.2%) scale(0.56);
-  }
-
-  .title {
-    transform: translateY(-4.5svh) scale(0.5);
-  }
-
-  .line {
-    opacity: 1;
-    transform: none;
+    transform: translateY(-5%) scale(var(--settled));
   }
 }
 </style>

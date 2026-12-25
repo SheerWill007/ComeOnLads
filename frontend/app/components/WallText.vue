@@ -31,7 +31,7 @@ onMounted(() => {
   justify-items: center;
   align-content: center;
   gap: 1.25rem;
-  min-height: 25rem;
+  min-height: 22rem;
   padding: 5rem var(--edge);
   text-align: center;
 }
@@ -49,7 +49,7 @@ h2 span {
 
 .text :deep(p) {
   max-width: 38ch;
-  color: var(--cream-dim);
+  color: var(--muted-foreground);
   font-size: 1.25rem;
   text-wrap: balance;
 }

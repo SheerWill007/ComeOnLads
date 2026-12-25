@@ -1,123 +1,126 @@
 <script setup lang="ts">
 definePageMeta({ middleware: 'owner' })
-useHead({ title: 'Your posts' })
+useHead({ title: 'Dashboard' })
 
-const { data: posts, error, refresh } = await usePosts()
-const { data: site } = await useFetch<Site>('/api/site')
 const owner = await useOwner()
+const catalogues = await Promise.all([useCatalogue('articles'), useCatalogue('products'), useCatalogue('collections')])
+const [articles, products, collections] = catalogues.map(({ data }) => data) as [
+  Ref<ManagedItem[]>,
+  Ref<ManagedItem[]>,
+  Ref<ManagedItem[]>,
+]
+onMounted(() => catalogues.forEach(({ refresh }) => refresh()))
+
+const kinds = computed(() => [
+  { kind: 'articles', one: 'article', items: articles.value },
+  { kind: 'products', one: 'product', items: products.value },
+  { kind: 'collections', one: 'collection', items: collections.value },
+])
+const drafts = computed(() =>
+  kinds.value.flatMap(({ kind, items }) =>
+    items.filter(({ status }) => status === 'draft').map((item) => ({ ...item, kind })),
+  ),
+)
+const unfinished = computed(() =>
+  products.value.filter((item) => item.status === 'published' && (!item.url || !item.image)),
+)
+
 const problem = ref('')
-const hero = ref<Photo>(site.value?.heroImageId ?? null)
-const savingHero = ref(false)
-
-async function attempt(action: () => Promise<unknown>) {
-  problem.value = ''
+async function signOut() {
   try {
-    await action()
-  } catch (cause) {
-    problem.value = errorMessage(cause)
-  }
-}
-
-const remove = (slug: string) =>
-  attempt(async () => {
-    await $fetch<unknown>(`/api/posts/${slug}`, { method: 'DELETE' })
-    await refresh()
-  })
-
-const saveHero = (photo: Photo) =>
-  attempt(async () => {
-    savingHero.value = true
-    try {
-      const heroImageId = await savePhoto(photo, 2400)
-      await $fetch('/api/site', { method: 'PUT', body: { heroImageId } })
-      hero.value = heroImageId
-    } finally {
-      savingHero.value = false
-    }
-  })
-
-const signOut = () =>
-  attempt(async () => {
     await $fetch('/api/auth/logout', { method: 'POST' })
     await owner.refresh()
     await navigateTo('/')
-  })
+  } catch (error) {
+    problem.value = errorMessage(error)
+  }
+}
 </script>
 
 <template>
-  <div class="stack wrap">
-    <h1>Your posts</h1>
-    <div class="actions">
-      <UiButton as-child><NuxtLink to="/admin/new">New post</NuxtLink></UiButton>
+  <AdminShell heading="Dashboard">
+    <template #actions>
+      <UiButton as-child><NuxtLink to="/admin/articles/new">New article</NuxtLink></UiButton>
+      <UiButton as-child variant="outline"><NuxtLink to="/admin/products/new">New product</NuxtLink></UiButton>
       <UiButton type="button" variant="link" @click="signOut">Sign out</UiButton>
-    </div>
-
-    <p v-if="problem || error" class="problem" role="alert">
-      {{ problem || "Your posts won't load right now. Try again in a minute." }}
+    </template>
+    <p v-if="problem || catalogues.some(({ error }) => error.value)" class="problem" role="alert">
+      {{ problem || "Your work won't load right now. Try again in a minute." }}
     </p>
-    <p v-else-if="!posts.length">Nothing posted yet. The first one is yours.</p>
 
-    <ul v-if="posts.length">
-      <li v-for="post in posts" :key="post.slug">
-        <NuxtLink :to="`/posts/${post.slug}`" class="title">{{ post.title }}</NuxtLink>
-        <span class="quiet">{{ post.kind === 'do' ? 'Do' : 'Have' }}</span>
-        <UiButton as-child variant="link" size="sm">
-          <NuxtLink :to="`/admin/edit/${post.slug}`" :aria-label="`Edit ${post.title}`">Edit</NuxtLink>
-        </UiButton>
-        <UiAlertDialog>
-          <UiAlertDialogTrigger as-child>
-            <UiButton type="button" variant="link" size="sm" :aria-label="`Delete ${post.title}`">Delete</UiButton>
-          </UiAlertDialogTrigger>
-          <UiAlertDialogContent>
-            <UiAlertDialogHeader>
-              <UiAlertDialogTitle class="text-3xl font-normal">Delete “{{ post.title }}”?</UiAlertDialogTitle>
-              <UiAlertDialogDescription class="text-lg">
-                It comes off the wall for good. You can't undo this.
-              </UiAlertDialogDescription>
-            </UiAlertDialogHeader>
-            <UiAlertDialogFooter>
-              <UiAlertDialogCancel>Keep it</UiAlertDialogCancel>
-              <UiAlertDialogAction class="bg-destructive text-foreground" @click="remove(post.slug)">
-                Delete it
-              </UiAlertDialogAction>
-            </UiAlertDialogFooter>
-          </UiAlertDialogContent>
-        </UiAlertDialog>
+    <ul class="counts">
+      <li v-for="{ kind, one, items } in kinds" :key="kind">
+        <NuxtLink :to="`/admin/${kind}`">
+          <strong>{{ items.filter((item) => standing(item) === 'Published').length }}</strong>
+          published {{ items.filter((item) => standing(item) === 'Published').length === 1 ? one : kind }}
+        </NuxtLink>
       </li>
     </ul>
 
-    <PhotoField
-      :model-value="hero"
-      label="Your own picture at the top of the site"
-      :hint="savingHero ? 'Saving…' : 'It replaces the ship. Wide photos fit best, and it goes live as soon as you choose it.'"
-      :disabled="savingHero"
-      @update:model-value="saveHero"
-    />
-  </div>
+    <div class="lists">
+      <section>
+        <h2>Drafts</h2>
+        <ul v-if="drafts.length">
+          <li v-for="item in drafts.slice(0, 10)" :key="`${item.kind}-${item.id}`">
+            <NuxtLink :to="`/admin/${item.kind}/${item.id}`">{{ nameOf(item) }}</NuxtLink>
+            <span class="quiet">{{ item.kind.slice(0, -1) }}</span>
+          </li>
+        </ul>
+        <p v-else class="quiet">Nothing waiting to be published.</p>
+      </section>
+      <section v-if="unfinished.length">
+        <h2>Products to finish</h2>
+        <ul>
+          <li v-for="item in unfinished.slice(0, 10)" :key="item.id">
+            <NuxtLink :to="`/admin/products/${item.id}`">{{ nameOf(item) }}</NuxtLink>
+            <span class="quiet">
+              {{ [!item.url && 'no shop link', !item.image && 'no photo'].filter(Boolean).join(', ') }}
+            </span>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </AdminShell>
 </template>
 
 <style scoped>
-ul {
-  border-top: 2px solid var(--brass);
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 3rem;
+  padding-block: 0.5rem 2.5rem;
+  font-size: 1.25rem;
 }
 
-li {
+strong {
+  margin-right: 0.35rem;
+  font-family: var(--font-display);
+  font-size: 2.6rem;
+  font-weight: 400;
+}
+
+.lists {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 2.5rem 4rem;
+}
+
+h2 {
+  margin-bottom: 0.75rem;
+}
+
+.lists li {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 1.25rem;
-  padding-block: 0.35rem;
-  border-bottom: 1px solid var(--border);
+  justify-content: space-between;
+  gap: 0 1rem;
+  min-height: 3rem;
+  border-top: 1px solid var(--border);
 }
 
-.title {
-  flex: 1 1 16rem;
-  padding-block: 0.5rem;
-  font-size: 1.3rem;
-  overflow-wrap: anywhere;
-}
-
-.title:hover {
-  color: var(--brass);
+a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--gilt-text);
 }
 </style>

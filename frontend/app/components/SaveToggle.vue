@@ -57,7 +57,7 @@ function press() {
 
 .saved {
   background: transparent;
-  color: var(--cream);
+  color: var(--foreground);
 }
 
 .toggle:active {

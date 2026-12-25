@@ -1,17 +1,22 @@
 <script setup lang="ts">
-useHead({ titleTemplate: (title) => (title ? `${title} · ComeOnLads` : 'ComeOnLads') })
+useHead({
+  titleTemplate: (title) => (title ? `${title} · ComeOnLads` : 'ComeOnLads: A Better Way to Live'),
+})
 
 const route = useRoute()
-const { signedIn } = await useOwner()
-const { data: posts } = await usePosts()
-const { isSorted } = useSorted()
-const sortedCount = computed(() => posts.value.filter((post) => isSorted(post.slug)).length)
+const [{ signedIn }, { data: labels }] = await Promise.all([useOwner(), useLabels()])
+const { seals } = useSeals()
 
+const sections = computed(() =>
+  labels.value.types
+    .filter((type) => type.inMenu)
+    .map(({ name, slug }) => ({ label: name, to: `/${slug}` })),
+)
 const tabs = computed(() => [
   { label: 'Home', to: '/' },
-  { label: 'To do', to: '/do' },
-  { label: 'To have', to: '/have' },
-  ...(signedIn.value ? [{ label: 'New post', to: '/admin/new' }] : []),
+  ...sections.value.slice(0, 1),
+  { label: 'Essentials', to: '/essentials' },
+  ...sections.value.slice(1),
 ])
 
 const menuOpen = ref(false)
@@ -30,7 +35,8 @@ onMounted(() => {
   <NuxtRouteAnnouncer />
   <NuxtLoadingIndicator color="var(--brass)" />
   <div class="room">
-    <header :class="{ scrolled, open: menuOpen }" @keydown.esc="menuOpen = false">
+    <a class="skip" href="#main">Skip to the page</a>
+    <header :class="{ solid: scrolled || route.path !== '/', open: menuOpen }" @keydown.esc="menuOpen = false">
       <button
         class="icon menu"
         type="button"
@@ -49,30 +55,59 @@ onMounted(() => {
       <nav id="links" aria-label="Main"><FluidTabs :tabs="tabs" /></nav>
 
       <div class="icons">
-        <NuxtLink class="icon" :to="signedIn ? '/admin' : '/login'">
-          <span class="sr-only">{{ signedIn ? 'Manage your posts' : 'Sign in' }}</span>
+        <NuxtLink class="icon" to="/search">
+          <span class="sr-only">Search</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="6.5" />
+            <path d="m15.5 15.5 5 5" />
+          </svg>
+        </NuxtLink>
+        <NuxtLink v-if="signedIn" class="icon" to="/admin">
+          <span class="sr-only">Dashboard</span>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="8" r="4" />
             <path d="M4.5 20.5c0-4 3.4-6 7.5-6s7.5 2 7.5 6z" />
           </svg>
         </NuxtLink>
-        <NuxtLink class="icon" to="/#sorted">
+        <NuxtLink v-if="seals.length" class="icon" to="/sorted">
           <span class="sr-only">Sorted so far: </span>
-          <span class="count" :class="{ some: sortedCount }">{{ sortedCount }}</span>
+          <span class="count">{{ seals.length }}</span>
         </NuxtLink>
       </div>
     </header>
 
-    <main>
+    <main id="main" tabindex="-1">
       <NuxtPage />
     </main>
 
     <footer>
-      <div>
+      <div class="panels">
+        <div class="motto">
+          <p class="name">ComeOnLads</p>
+          <p>Learn what matters. Know what is worth owning. Become better at living.</p>
+        </div>
+        <nav aria-label="Read">
+          <h2>Read</h2>
+          <NuxtLink v-for="{ label, to } in sections" :key="to" :to="to">{{ label }}</NuxtLink>
+        </nav>
+        <nav aria-label="Own">
+          <h2>Own</h2>
+          <NuxtLink to="/essentials">Essentials</NuxtLink>
+          <NuxtLink to="/collections">Collections</NuxtLink>
+          <NuxtLink to="/affiliate-disclosure">Affiliate links</NuxtLink>
+        </nav>
+        <nav aria-label="Find">
+          <h2>Find</h2>
+          <NuxtLink to="/search">Search</NuxtLink>
+          <NuxtLink to="/sorted">What you've sorted</NuxtLink>
+          <NuxtLink :to="signedIn ? '/admin' : '/login'">{{ signedIn ? 'Dashboard' : 'Sign in' }}</NuxtLink>
+        </nav>
+      </div>
+      <div class="credit">
         <span>© ComeOnLads</span>
-        <NuxtLink to="/do">To do</NuxtLink>
-        <NuxtLink to="/have">To have</NuxtLink>
-        <NuxtLink v-if="!signedIn" to="/login">Sign in</NuxtLink>
+        <p>
+          Designed and developed for better living by <a href="https://willx.tech">willx.tech</a>
+        </p>
       </div>
     </footer>
   </div>
@@ -101,9 +136,9 @@ header {
   transition: background-color 0.3s, box-shadow 0.3s;
 }
 
-header.scrolled,
+header.solid,
 header.open {
-  background: color-mix(in oklch, var(--wall-deep) 90%, transparent);
+  background: color-mix(in oklch, var(--wall-deep) 94%, transparent);
   box-shadow: 0 1px 0 color-mix(in oklch, var(--brass) 40%, transparent);
   backdrop-filter: blur(10px);
 }
@@ -142,24 +177,37 @@ header.open {
   stroke-width: 1.5;
 }
 
+.skip {
+  position: absolute;
+  z-index: 30;
+  top: -10rem;
+  left: 1rem;
+  padding: 0.75rem 1.25rem;
+  background: var(--brass);
+  color: var(--ink);
+}
+
+.skip:focus {
+  top: 1rem;
+}
+
+main:focus {
+  outline: none;
+}
+
 .count {
   display: grid;
   place-items: center;
   min-width: 1.85rem;
   height: 1.85rem;
   padding-inline: 0.35rem;
-  border: 1.5px dashed currentColor;
+  border: 2px solid oklch(0.52 0.17 27);
   border-radius: 1rem;
+  background: var(--wax);
   font-size: 1rem;
   font-weight: 600;
   font-variant-numeric: lining-nums tabular-nums;
   line-height: 1;
-}
-
-.count.some {
-  border: 2px solid oklch(0.52 0.17 27);
-  background: var(--wax);
-  color: var(--cream);
 }
 
 .menu {
@@ -169,7 +217,6 @@ header.open {
 
 /* Panelling along the foot of the wall. */
 footer {
-  margin-top: 6rem;
   border-top: 0.9rem solid #5a3220;
   background:
     linear-gradient(rgb(0 0 0 / 0.55), transparent 0.6rem),
@@ -179,13 +226,50 @@ footer {
   box-shadow: inset 0 1px 0 rgb(255 220 180 / 0.2), 0 -0.6rem 1.4rem rgb(0 0 0 / 0.32);
 }
 
-footer div {
+footer > div {
+  width: min(100% - 2 * var(--edge), 80rem);
+  margin-inline: auto;
+  color: #ecd9bd;
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+  gap: 2.5rem;
+  padding-block: 4rem 3rem;
+}
+
+.motto {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+}
+
+.motto > p:last-child {
+  max-width: 28ch;
+}
+
+.panels nav {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+}
+
+.panels h2 {
+  color: var(--brass);
+  font-family: var(--font-sans);
+  font-size: 1.1rem;
+  font-style: italic;
+  letter-spacing: 0;
+}
+
+.credit {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0 1.6rem;
-  padding: 3.5rem var(--edge) 2.5rem;
-  color: #ecd9bd;
+  padding-block: 1.25rem 2rem;
+  border-top: 1px solid rgb(255 220 180 / 0.18);
 }
 
 footer a {
@@ -198,8 +282,29 @@ footer a:hover {
   text-decoration: underline;
 }
 
+.credit p {
+  margin-left: auto;
+  font-style: italic;
+}
+
+.credit a {
+  text-decoration: underline;
+}
+
 @media (max-width: 56rem) {
-  .name {
+  .credit p {
+    width: 100%;
+  }
+
+  .panels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .motto {
+    grid-column: 1 / -1;
+  }
+
+  header .name {
     justify-self: center;
   }
 
@@ -207,7 +312,7 @@ footer a:hover {
     display: inline-grid;
   }
 
-  nav {
+  header nav {
     position: absolute;
     inset: 100% 0 auto;
     display: none;
@@ -221,19 +326,19 @@ footer a:hover {
     display: block;
   }
 
-  nav :deep(.tabs) {
+  header nav :deep(.tabs) {
     flex-direction: column;
   }
 
-  nav :deep(.marker) {
+  header nav :deep(.marker) {
     display: none;
   }
 
-  nav :deep(a) {
+  header nav :deep(a) {
     padding-inline: 0;
   }
 
-  nav :deep(.router-link-exact-active) {
+  header nav :deep(.router-link-exact-active) {
     color: var(--brass);
   }
 }
