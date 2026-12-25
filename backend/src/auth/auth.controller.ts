@@ -6,9 +6,7 @@ import {
   HttpCode,
   Post,
   Res,
-  UseGuards,
 } from '@nestjs/common';
-import { ThrottlerGuard } from '@nestjs/throttler';
 import type { CookieOptions, Response } from 'express';
 import { z } from 'zod';
 import {
@@ -38,12 +36,11 @@ export class AuthController {
 
   @Post('login')
   @HttpCode(204)
-  @UseGuards(ThrottlerGuard)
-  login(
+  async login(
     @Body({ schema: loginSchema }) { password }: z.infer<typeof loginSchema>,
     @Res({ passthrough: true }) res: Response,
   ) {
-    res.cookie(SESSION_COOKIE, this.auth.signIn(password), {
+    res.cookie(SESSION_COOKIE, await this.auth.signIn(password), {
       ...cookieOptions(),
       maxAge: SESSION_MS,
     });

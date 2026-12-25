@@ -1,13 +1,17 @@
 import {
+  HttpException,
+  HttpStatus,
   Injectable,
   Logger,
   ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { createHmac, scryptSync, timingSafeEqual } from 'node:crypto';
+import { Database } from '../database.module.js';
 
 export const SESSION_COOKIE = 'lads_session';
 export const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
+const TRIES_PER_MINUTE = 10;
 
 const derive = (password: string) =>
   scryptSync(password, 'comeonlads-session', 32);
@@ -22,7 +26,7 @@ export class AuthService {
     ? derive(process.env.ADMIN_PASSWORD)
     : null;
 
-  constructor() {
+  constructor(private readonly db: Database) {
     if (!this.key) {
       new Logger(AuthService.name).warn(
         'ADMIN_PASSWORD is not set, so nobody can sign in to post.',
@@ -30,12 +34,13 @@ export class AuthService {
     }
   }
 
-  signIn(password: string) {
+  async signIn(password: string) {
     if (!this.key) {
       throw new ServiceUnavailableException(
         'Sign-in is off until ADMIN_PASSWORD is set',
       );
     }
+    await this.countTry();
     if (!timingSafeEqual(derive(password), this.key)) {
       throw new UnauthorizedException('Wrong password');
     }
@@ -53,6 +58,23 @@ export class AuthService {
       timingSafeEqual(given, expected) &&
       Number(expires) > Date.now()
     );
+  }
+
+  /**
+   * Counted in the database so every copy of the backend shares one limit.
+   * Each try is saved before it's counted, so a burst can't slip past.
+   */
+  private async countTry() {
+    await this.db.query(
+      "DELETE FROM login_attempts WHERE at < now() - interval '1 minute'",
+    );
+    await this.db.query('INSERT INTO login_attempts DEFAULT VALUES');
+    const [{ tries }] = await this.db.query<{ tries: number }>(
+      'SELECT count(*)::int AS tries FROM login_attempts',
+    );
+    if (tries > TRIES_PER_MINUTE) {
+      throw new HttpException('Too many tries', HttpStatus.TOO_MANY_REQUESTS);
+    }
   }
 
   private sign(expires: string, key: Buffer) {

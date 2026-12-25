@@ -11,7 +11,7 @@ import { Pool } from 'pg';
 
 const LOCAL_PATH = join(import.meta.dirname, '../.data/pg');
 
-// The lock stops two instances that start together from both creating the table.
+// The lock stops two instances that start together from both creating the tables.
 const SCHEMA = `
   SELECT pg_advisory_xact_lock(7101);
   CREATE TABLE IF NOT EXISTS posts (
@@ -21,6 +21,9 @@ const SCHEMA = `
     kind       TEXT NOT NULL CHECK (kind IN ('do', 'have')),
     body       TEXT NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+  CREATE TABLE IF NOT EXISTS login_attempts (
+    at TIMESTAMPTZ NOT NULL DEFAULT now()
   );
 `;
 

@@ -137,6 +137,16 @@ describe('Posts and sign-in (e2e)', () => {
     await http().post('/auth/login').send({ password: PASSWORD }).expect(429);
   });
 
+  it('holds the limit when guesses arrive all at once', async () => {
+    const guesses = await Promise.all(
+      Array.from({ length: 25 }, () =>
+        http().post('/auth/login').send({ password: 'nope' }),
+      ),
+    );
+    const checked = guesses.filter(({ status }) => status === 401);
+    expect(checked.length).toBeLessThanOrEqual(10);
+  });
+
   it('keeps sign-in off when no password is set', async () => {
     await app.close();
     await start('');
