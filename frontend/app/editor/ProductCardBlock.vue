@@ -49,7 +49,6 @@ img {
 }
 
 .name {
-  font-family: var(--font-display);
   font-weight: 600;
   font-size: 1.3rem;
   line-height: 1.2;

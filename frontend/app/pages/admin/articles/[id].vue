@@ -121,7 +121,6 @@ const hidden = computed(() => {
 .title {
   height: auto;
   padding-block: 0.6rem;
-  font-family: var(--font-display);
   font-weight: 600;
   font-size: 1.65rem;
 }

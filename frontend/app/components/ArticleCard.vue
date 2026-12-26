@@ -52,6 +52,11 @@ article {
   content: '';
 }
 
+.title {
+  font-family: var(--font-sans);
+  font-weight: 700;
+}
+
 .title a {
   background: linear-gradient(var(--gilt-text), var(--gilt-text)) 0 100% / 0 1px no-repeat;
   transition: background-size 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -85,7 +90,9 @@ article:hover .picture :deep(img) {
 }
 
 .lead .title {
-  font-size: clamp(1.95rem, 3.7vw, 3.25rem);
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 4.8vw, 4.2rem);
+  font-weight: 400;
   line-height: 1.04;
 }
 

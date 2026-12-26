@@ -124,7 +124,7 @@ header {
 
 header h2 {
   margin: 0;
-  font-size: 1.6rem;
+  font-size: 2rem;
 }
 
 ul {

@@ -11,7 +11,8 @@
     "typecheck": "nuxt typecheck"
   },
   "dependencies": {
-    "@fontsource-variable/familjen-grotesk": "^6.0.0",
+    "@fontsource-variable/playfair": "^6.0.0",
+    "@fontsource/manufacturing-consent": "^6.0.0",
     "@tiptap/extension-list": "^3.35.3",
     "@tiptap/extension-table": "^3.35.3",
     "@tiptap/extensions": "^3.35.3",

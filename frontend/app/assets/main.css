@@ -84,8 +84,10 @@
 }
 
 @theme inline {
-  --font-sans: 'Familjen Grotesk Variable', 'Helvetica Neue', Arial, sans-serif;
-  --font-display: var(--font-sans);
+  /* Tailwind's name for the everyday font, which here is a serif. */
+  --font-sans: 'Playfair Variable', Georgia, serif;
+  /* Blackletter, for big words only: it can't be read small. */
+  --font-display: 'Manufacturing Consent', 'Playfair Variable', Georgia, serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-primary: var(--primary);
@@ -122,34 +124,38 @@
   body {
     color: var(--cream);
     font-family: var(--font-sans);
-    font-size: 1.05rem;
-    font-weight: 450;
-    letter-spacing: -0.008em;
+    font-size: 1.15rem;
+    font-optical-sizing: auto;
+    font-variant-numeric: lining-nums;
     line-height: 1.5;
   }
 
   h1,
   h2,
   h3 {
-    font-family: var(--font-display);
-    font-weight: 700;
-    letter-spacing: -0.032em;
     text-wrap: balance;
     overflow-wrap: break-word;
   }
 
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+  }
+
   h1 {
-    font-size: clamp(2.3rem, 4.8vw, 4.05rem);
-    line-height: 1.02;
+    font-size: clamp(2.9rem, 6vw, 5.2rem);
+    line-height: 1;
   }
 
   h2 {
-    font-size: clamp(1.65rem, 2.8vw, 2.4rem);
-    line-height: 1.1;
+    font-size: clamp(2.2rem, 3.6vw, 3.1rem);
+    line-height: 1.05;
   }
 
   h3 {
-    font-size: 1.35rem;
+    font-size: 1.45rem;
+    font-weight: 700;
     line-height: 1.15;
   }
 
@@ -263,10 +269,13 @@
   mix-blend-mode: multiply;
 }
 
+/* Small spaced capitals, to go with the blackletter. */
 .kicker {
-  font-weight: 600;
   color: var(--gilt-text);
-  font-size: 1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
 }
 
 .kicker a {
@@ -335,7 +344,7 @@
 
 .prose h2 {
   margin-top: 1.6rem;
-  font-size: clamp(1.7rem, 2.6vw, 2.1rem);
+  font-size: clamp(2.1rem, 3.2vw, 2.7rem);
 }
 
 .prose h3 {
@@ -382,7 +391,6 @@
 .prose blockquote {
   padding: 0.4rem 0 0.4rem 1.6rem;
   border-left: 3px solid var(--gilt-text);
-  font-family: var(--font-display);
   font-weight: 600;
   font-size: 1.45rem;
   line-height: 1.35;

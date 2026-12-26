@@ -140,7 +140,7 @@ The front page opens on a film that fills the screen. Between pages, a tall ship
 - **The ship** is built in code and repainted with brushstrokes as she moves. She's in view for a little over a second each time, however fast the page is, and the more a reader has sealed, the more sail she carries. The back button and the dashboard skip her. `ShipLoader.vue` sets the timing.
 - Visitors who ask for reduced motion get a still picture and go straight to each page. Those saving data get still pictures of both.
 - **The pictures** are pen drawings, made from the owner's photos. Adding a photo in the dashboard draws it in a few seconds, in the owner's own browser. The photo is kept too: a product's page can show it, the magnifying glass looks through to it, and shared links use it. `frontend/app/ink/draw.ts` sets how dark and how detailed the drawings are.
-- The lettering is Familjen Grotesk throughout.
+- The big words are in Manufacturing Consent, an Old English blackletter. Everything smaller is in Playfair, a serif, because blackletter is hard to read small. Both are set at the top of `frontend/app/assets/main.css`.
 - Colours are set once in `frontend/app/assets/main.css`: `.wall` is the green, and `.paper` is the ivory.
 
 ## Affiliate links
