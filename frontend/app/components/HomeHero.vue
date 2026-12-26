@@ -39,7 +39,7 @@ const letters = computed(() => Math.max(10, props.title.length))
   gap: 1rem 4rem;
   width: min(100% - 2 * var(--edge), 80rem);
   margin-inline: auto;
-  padding: 0 1.5rem clamp(1.5rem, 4svh, 2.75rem) 0;
+  padding-bottom: clamp(1.5rem, 4svh, 2.75rem);
   color: var(--cream);
 }
 
@@ -68,11 +68,6 @@ h1 {
     background:
       linear-gradient(rgb(6 20 16 / 0.8), rgb(6 20 16 / 0.72) 4rem, transparent 12rem),
       linear-gradient(transparent 42%, rgb(6 20 16 / 0.66) 66%, rgb(6 20 16 / 0.88));
-  }
-
-  /* Leaves room for the button that pauses the film. */
-  .caption {
-    padding: 0 0 4.75rem;
   }
 
   h1 {
