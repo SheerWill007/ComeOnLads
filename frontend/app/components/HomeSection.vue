@@ -117,6 +117,13 @@ header a {
   gap: 2.5rem clamp(1.25rem, 2.5vw, 2.25rem);
 }
 
+/* The film again, dimmed until words are easy to read over it. */
+.wall {
+  background:
+    var(--pinstripe),
+    color-mix(in oklch, var(--wall-deep) 82%, transparent);
+}
+
 .newsletter .measure {
   justify-items: center;
   text-align: center;

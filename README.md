@@ -2,7 +2,7 @@
 
 A better way to live.
 
-![The home page: a tall ship in a gilt frame on a dark green wall, above the words "Come on, lads. Make something of yourself."](docs/home.jpg)
+![The front page: a film of a country house at dawn, with the words "Come on, lads. Make something of yourself." along the bottom](docs/home.jpg)
 
 ComeOnLads is a publication that helps men look after themselves. It teaches practical skills, explains what's worth knowing, and recommends the things worth owning. It teaches first and recommends second.
 
@@ -133,11 +133,11 @@ Each update either finishes or leaves the database as it was.
 
 ## Design
 
-The front page opens on a living oil painting of a tall ship, hung in a gilt frame on a bottle-green wall. Everything to be read is on ivory paper, with thin gold lines around the pictures.
+The front page opens on a film that fills the screen. Between pages, a tall ship sails past in a living oil painting. Everything to be read is on ivory paper, with thin gold lines around the pictures.
 
-- The ship and the sea are built in code and repainted with brushstrokes as they move. The more a reader has sealed, the more sail she carries. The owner can hang their own picture there instead.
-- Two silent films by James Purdey & Sons play on the wall of the front page, used with permission. They're in `frontend/public/films`, start after the page has loaded, and can be paused. Phones get smaller files, and without the files the wall is plain.
-- Visitors who ask for reduced motion or less data get no film unless they press play. Reduced motion also gives a still painting and ordinary scrolling.
+- **The film** is two silent ones by James Purdey & Sons, used with permission. They're in `frontend/public/films`, start after the page has loaded, and can be paused. Phones get smaller files. `BackgroundFilm.vue` says which seconds of each to play, which leaves out their title cards. The owner can use their own picture instead.
+- **The ship** is built in code and repainted with brushstrokes as she moves. She's in view for a little over a second each time, however fast the page is, and the more a reader has sealed, the more sail she carries. The back button and the dashboard skip her. `ShipLoader.vue` sets the timing.
+- Visitors who ask for reduced motion get a still picture and go straight to each page. Those saving data get still pictures of both.
 - The lettering is IM Fell Double Pica for headings and EB Garamond for reading.
 - Colours are set once in `frontend/app/assets/main.css`: `.wall` is the green, and `.paper` is the ivory.
 

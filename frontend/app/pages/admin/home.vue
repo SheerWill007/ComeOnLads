@@ -102,7 +102,7 @@ function add() {
         <PhotoField
           v-model="words.heroImageId"
           label="Your own picture"
-          hint="It hangs in place of the ship. Wide photos fit best."
+          hint="It fills the first screen in place of the film. Wide photos fit best."
           :longest-side="2400"
         />
         <div class="field">

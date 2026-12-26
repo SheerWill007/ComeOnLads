@@ -1,11 +1,20 @@
 <script setup lang="ts">
 /*
- * Films that play on the wall of the front page, one after the other. The other
- * pages are paper, which would cover them. They're dimmed
- * to the colour of the wall so that words stay readable, they never make a
- * sound, and they start only after the page itself has loaded.
+ * The films on the front page, one after the other. They stay put while the
+ * page scrolls over them, never make a sound, and start only after the page
+ * itself has loaded. A still from the first film shows until then, and for
+ * anyone who doesn't get the films.
  */
-const FILMS = ['gifting-the-purdey-way', 'the-new-purdey-season']
+defineProps<{
+  /** The owner's own picture, shown in place of the films. */
+  imageId: string | null
+}>()
+
+/** Where each one starts and stops, in seconds, to leave out its title cards. */
+const FILMS = [
+  { name: 'gifting-the-purdey-way', from: 0, to: 46.4 },
+  { name: 'the-new-purdey-season', from: 5.1, to: 35.8 },
+]
 const FADE = 1.5
 const KEY = 'lads-film'
 
@@ -19,31 +28,32 @@ let gone = false
 function load(index: number) {
   const player = players.value![index]!
   player.muted = true
-  if (!player.src) player.src = `/films/${FILMS[index]}${small ? '-small' : ''}.mp4`
+  if (!player.src) player.src = `/films/${FILMS[index]!.name}${small ? '-small' : ''}.mp4`
   return player
 }
 
 async function show(index: number) {
   const player = load(index)
-  player.currentTime = 0
+  const before = players.value![showing.value]
+  player.currentTime = FILMS[index]!.from
   try {
     await player.play()
   } catch {
-    // Some phones refuse while saving power. The wall is still there.
+    // Some phones refuse while saving power. The still is there instead.
     playing.value = false
     return
   }
   if (gone) return
   showing.value = index
   playing.value = true
+  if (before && before !== player) setTimeout(() => before.pause(), FADE * 1000)
 }
 
 /** Fetches the next film while there's time, then fades across to it. */
 function keepGoing(index: number) {
-  const { duration, currentTime } = players.value![index]!
-  if (index !== showing.value || !duration) return
+  if (gone || index !== showing.value) return
   const next = (index + 1) % FILMS.length
-  const left = duration - currentTime
+  const left = FILMS[index]!.to - players.value![index]!.currentTime
   if (left < 15) load(next).preload = 'auto'
   if (left < FADE && players.value![next]!.paused) show(next)
 }
@@ -62,6 +72,7 @@ function toggle() {
 }
 
 onMounted(() => {
+  if (!players.value?.length) return
   small = matchMedia('(max-width: 48rem)').matches
   const { connection } = navigator as { connection?: { saveData?: boolean } }
   let choice: string | null = null
@@ -82,23 +93,29 @@ onBeforeUnmount(() => (gone = true))
 
 <template>
   <div class="film" aria-hidden="true">
-    <video
-      v-for="(film, index) in FILMS"
-      :key="film"
-      ref="players"
-      :class="{ showing: showing === index }"
-      muted
-      playsinline
-      disablepictureinpicture
-      preload="none"
-      tabindex="-1"
-      @timeupdate="keepGoing(index)"
-      @error="missing = true"
-    />
-    <div class="veil" />
+    <img v-if="imageId" :src="photoUrl(imageId)" alt="" fetchpriority="high">
+    <template v-else>
+      <picture>
+        <source media="(max-aspect-ratio: 1 / 1)" srcset="/films/still-small.jpg">
+        <img src="/films/still.jpg" alt="" fetchpriority="high">
+      </picture>
+      <video
+        v-for="({ name }, index) in FILMS"
+        :key="name"
+        ref="players"
+        :class="{ showing: showing === index }"
+        muted
+        playsinline
+        disablepictureinpicture
+        preload="none"
+        tabindex="-1"
+        @timeupdate="keepGoing(index)"
+        @error="missing = true"
+      />
+    </template>
   </div>
-  <div v-if="!missing" class="control">
-    <button type="button" :aria-label="playing ? 'Pause the background film' : 'Play the background film'" @click="toggle">
+  <div v-if="!imageId && !missing" class="control">
+    <button type="button" :aria-label="playing ? 'Pause the film' : 'Play the film'" @click="toggle">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path :d="playing ? 'M8 5v14M16 5v14' : 'M8 5l11 7-11 7z'" />
       </svg>
@@ -112,31 +129,26 @@ onBeforeUnmount(() => (gone = true))
   z-index: -1;
   inset: 0;
   overflow: hidden;
+  background: var(--wall);
   pointer-events: none;
 }
 
+img,
 video {
   position: absolute;
   width: 100%;
+  max-width: none;
   height: 100%;
   object-fit: cover;
-  /* Lifts the shadows, so the film still shows through the veil. */
-  filter: brightness(1.5);
+}
+
+video {
   opacity: 0;
   transition: opacity 1.5s linear;
 }
 
 .showing {
   opacity: 1;
-}
-
-/* The wall, see-through. Any thinner and text is hard to read over a bright sky. */
-.veil {
-  position: absolute;
-  inset: 0;
-  background:
-    var(--pinstripe),
-    color-mix(in oklch, var(--wall-deep) 72%, transparent);
 }
 
 /* Rides along the bottom of the window, and stops at the end of the page. */
