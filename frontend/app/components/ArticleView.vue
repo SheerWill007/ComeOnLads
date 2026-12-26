@@ -130,8 +130,10 @@ nav h2 {
   margin-bottom: 0.5rem;
   color: var(--gilt-text);
   font-family: var(--font-sans);
-  font-size: 1rem;
-  letter-spacing: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
 }
 
 nav ol {

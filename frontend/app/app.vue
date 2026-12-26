@@ -147,10 +147,8 @@ header.open {
 .name {
   justify-self: start;
   font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 1.7rem;
+  font-size: 2.15rem;
   line-height: 1;
-  letter-spacing: -0.02em;
   text-decoration: none;
 }
 
@@ -260,8 +258,10 @@ footer > div {
 .panels h2 {
   color: var(--brass);
   font-family: var(--font-sans);
-  font-size: 1rem;
-  letter-spacing: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
 }
 
 .credit {

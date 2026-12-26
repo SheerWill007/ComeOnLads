@@ -78,7 +78,6 @@ thead > tr > * {
 }
 
 thead th {
-  font-family: var(--font-display);
   font-weight: 600;
   font-size: 1.15rem;
   line-height: 1.15;

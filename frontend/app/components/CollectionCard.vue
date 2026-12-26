@@ -27,6 +27,8 @@ article {
 
 h2,
 h3 {
+  font-family: var(--font-sans);
+  font-weight: 700;
   font-size: 1.45rem;
 }
 

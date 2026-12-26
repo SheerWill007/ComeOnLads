@@ -154,7 +154,6 @@ header a {
   justify-content: space-between;
   gap: 1rem;
   padding-block: 0.85rem;
-  font-family: var(--font-display);
   font-weight: 600;
   font-size: 1.45rem;
   line-height: 1.2;

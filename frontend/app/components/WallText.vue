@@ -39,7 +39,7 @@ onMounted(() => {
 h2 {
   overflow: clip;
   padding: 0.05em 0.1em 0.16em;
-  font-size: clamp(2.4rem, 5.7vw, 5.05rem);
+  font-size: clamp(3rem, 7.4vw, 6.6rem);
   line-height: 1.02;
 }
 

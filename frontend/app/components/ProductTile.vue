@@ -34,6 +34,8 @@ article > a {
 }
 
 .name {
+  font-family: var(--font-sans);
+  font-weight: 700;
   font-size: 1.3rem;
   line-height: 1.15;
 }

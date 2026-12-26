@@ -31,8 +31,7 @@ path {
 
 text {
   font-family: var(--font-display);
-  font-size: 58px;
-  font-weight: 700;
+  font-size: 76px;
   dominant-baseline: middle;
   paint-order: stroke;
   stroke: #3a3734;

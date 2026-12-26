@@ -94,7 +94,6 @@ async function signOut() {
 
 strong {
   margin-right: 0.35rem;
-  font-family: var(--font-display);
   font-weight: 700;
   font-size: 2.3rem;
 }
