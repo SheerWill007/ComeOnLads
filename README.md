@@ -38,7 +38,7 @@ ComeOnLads is a publication that helps men look after themselves. It teaches pra
 
 ## Getting started
 
-You need [Node.js 24](https://nodejs.org). There is no database to install: on your own machine, Postgres runs inside the backend and keeps its data in `backend/.data/pg`.
+You need [Node.js](https://nodejs.org) 24 or 26. Vercel runs the site on 26. There is no database to install: on your own machine, Postgres runs inside the backend and keeps its data in `backend/.data/pg`.
 
 ```sh
 git clone https://github.com/SheerWill007/ComeOnLads.git
@@ -155,6 +155,8 @@ The project needs two environment variables:
 2. `ADMIN_PASSWORD`, added under **Settings → Environment Variables**
 
 Redeploy after adding them.
+
+The install and build commands in `vercel.json` start by clearing `npm_config_cache_dir`, an outdated option that Vercel sets and npm warns about. They can go once Vercel stops setting it.
 
 ## Credits
 
