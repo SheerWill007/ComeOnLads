@@ -4,6 +4,8 @@
     "frontend": {
       "root": "frontend/",
       "framework": "nuxtjs",
+      "installCommand": "env -u npm_config_cache_dir npm install --no-audit --no-fund",
+      "buildCommand": "env -u npm_config_cache_dir npm run build",
       "bindings": [
         {
           "type": "service",
@@ -15,7 +17,9 @@
     },
     "backend": {
       "root": "backend/",
-      "framework": "nestjs"
+      "framework": "nestjs",
+      "installCommand": "env -u npm_config_cache_dir npm install --no-audit --no-fund",
+      "buildCommand": "env -u npm_config_cache_dir npm run build"
     }
   },
   "rewrites": [

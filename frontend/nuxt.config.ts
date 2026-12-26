@@ -13,7 +13,42 @@ export default defineNuxtConfig({
     'lenis/dist/lenis.css',
     '~/assets/main.css',
   ],
-  vite: { plugins: [tailwindcss()] },
+  vite: {
+    plugins: [tailwindcss()],
+    build: {
+      rolldownOptions: {
+        // A report on how long each plugin took, printed as a warning. The slow
+        // ones are Vue's and Nuxt's own, so there's nothing here to act on.
+        checks: { bundlerTimings: false },
+      },
+    },
+    $client: {
+      build: {
+        rolldownOptions: {
+          output: {
+            // Three.js comes as two big files. Kept apart, they download side by
+            // side, and stay in the browser's cache when the ship changes.
+            codeSplitting: {
+              groups: [
+                { name: 'three-core', test: /[\\/]three[\\/]build[\\/]three\.core/ },
+                { name: 'three', test: /[\\/]three[\\/]build[\\/]three\.module/ },
+              ],
+            },
+          },
+        },
+      },
+    },
+  },
+  hooks: {
+    // Nuxt 4.7 still sets this Vite option by its old name, which Vite warns
+    // about. This moves it to the new one. Remove it once Nuxt has caught up.
+    'vite:extendConfig': (config) => {
+      const cssSourcemap = config.css?.devSourcemap
+      if (cssSourcemap === undefined) return
+      delete config.css!.devSourcemap
+      Object.assign(config, { dev: { ...config.dev, sourcemap: { css: cssSourcemap } } })
+    },
+  },
   app: {
     head: {
       htmlAttrs: { lang: 'en' },

@@ -221,7 +221,7 @@ export function createVoyage(canvas: HTMLCanvasElement) {
           varying vec2 at;
           ${NOISE}
           vec3 tone(vec3 c) { return c / (c + .62) * 1.42; }
-          vec3 read(vec2 p) { return tone(texture2D(picture, p).rgb); }
+          vec3 read(vec2 p) { return tone(textureLod(picture, p, 0.).rgb); }
           float light(vec2 p) { return dot(read(p), vec3(.3, .59, .11)); }
           void main() {
             vec2 uv = at + (vec2(noise(at * 90.), noise(at * 90. + 40.)) - .5) * texel * 5.;
