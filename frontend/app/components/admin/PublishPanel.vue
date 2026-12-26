@@ -93,7 +93,7 @@ const later = computed(() => !!input.value.publishedAt && new Date(input.value.p
         <UiTextarea id="seo-description" v-model="input.seoDescription" maxlength="320" :placeholder="description" />
         <span class="quiet">{{ (input.seoDescription || description).length }} characters. About 155 will show.</span>
       </div>
-      <PhotoField v-model="input.socialImageId" label="Picture for shared links" hint="Without one, the main photo is used." />
+      <PhotoField v-model="input.socialImageId" real label="Picture for shared links" hint="Shown as a photo. Without one, the main photo is used." />
     </details>
 
     <UiAlertDialog v-if="id">
@@ -102,8 +102,8 @@ const later = computed(() => !!input.value.publishedAt && new Date(input.value.p
       </UiAlertDialogTrigger>
       <UiAlertDialogContent>
         <UiAlertDialogHeader>
-          <UiAlertDialogTitle class="text-3xl font-normal">Delete “{{ name }}”?</UiAlertDialogTitle>
-          <UiAlertDialogDescription class="text-lg">
+          <UiAlertDialogTitle class="text-2xl font-bold">Delete “{{ name }}”?</UiAlertDialogTitle>
+          <UiAlertDialogDescription class="text-base">
             It's gone for good, and you can't undo this. To hide it instead, take it down.
           </UiAlertDialogDescription>
         </UiAlertDialogHeader>
@@ -128,7 +128,7 @@ const later = computed(() => !!input.value.publishedAt && new Date(input.value.p
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0 0.75rem;
-  font-size: 1.3rem;
+  font-size: 1.15rem;
 }
 
 .links {

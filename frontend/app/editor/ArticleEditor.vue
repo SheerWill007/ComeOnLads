@@ -130,7 +130,7 @@ const table = [
         <UiButton type="submit" size="sm">Set link</UiButton>
         <UiButton type="button" variant="link" size="sm" @click="linking = false">Cancel</UiButton>
       </form>
-      <p v-if="uploading" class="quiet" role="status">Uploading your photo…</p>
+      <p v-if="uploading" class="quiet" role="status">Drawing your photo…</p>
       <p v-if="problem" class="problem" role="alert">{{ problem }}</p>
     </div>
     <input
@@ -186,13 +186,12 @@ const table = [
 .tools > p,
 .tools span {
   padding: 0.4rem 0.65rem;
-  font-style: italic;
 }
 
 [role='toolbar'] button {
   min-height: 2.6rem;
   padding-inline: 0.65rem;
-  font-size: 1.05rem;
+  font-size: 1rem;
   cursor: pointer;
 }
 

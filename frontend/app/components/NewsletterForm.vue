@@ -57,7 +57,7 @@ form {
 }
 
 .done {
-  font-size: 1.4rem;
+  font-size: 1.25rem;
 }
 
 @media (max-width: 40rem) {

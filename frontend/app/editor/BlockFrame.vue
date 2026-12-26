@@ -20,7 +20,7 @@ const emit = defineEmits<{ remove: [] }>()
 .block {
   border: 1px solid var(--border);
   background: var(--secondary);
-  font-size: 1.1rem;
+  font-size: 1rem;
   line-height: 1.45;
 }
 
@@ -39,7 +39,6 @@ const emit = defineEmits<{ remove: [] }>()
 
 .handle {
   color: var(--muted-foreground);
-  font-style: italic;
   cursor: grab;
 }
 

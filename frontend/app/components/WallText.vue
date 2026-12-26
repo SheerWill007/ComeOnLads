@@ -39,7 +39,7 @@ onMounted(() => {
 h2 {
   overflow: clip;
   padding: 0.05em 0.1em 0.16em;
-  font-size: clamp(2.75rem, 6.5vw, 5.75rem);
+  font-size: clamp(2.4rem, 5.7vw, 5.05rem);
   line-height: 1.02;
 }
 
@@ -50,7 +50,7 @@ h2 span {
 .text :deep(p) {
   max-width: 38ch;
   color: var(--muted-foreground);
-  font-size: 1.25rem;
+  font-size: 1.1rem;
   text-wrap: balance;
 }
 </style>

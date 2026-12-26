@@ -86,6 +86,7 @@ frontend/
   app/pages/         the public pages, and the dashboard in admin/
   app/components/    cards, frames and forms (shadcn-vue parts in ui/)
   app/editor/        the article editor and its blocks
+  app/ink/           turns photos into pen drawings
   app/three/         the ship, the sea and the brushstrokes
   server/            passes /api on to the backend, and makes the sitemap
 backend/
@@ -133,12 +134,13 @@ Each update either finishes or leaves the database as it was.
 
 ## Design
 
-The front page opens on a film that fills the screen. Between pages, a tall ship sails past in a living oil painting. Everything to be read is on ivory paper, with thin gold lines around the pictures.
+The front page opens on a film that fills the screen. Between pages, a tall ship sails past in a living oil painting. Everything to be read is on ivory paper, with pen drawings in place of photos.
 
 - **The film** is two silent ones by James Purdey & Sons, used with permission. They're in `frontend/public/films`, start after the page has loaded, and can be paused. Phones get smaller files. `BackgroundFilm.vue` says which seconds of each to play, which leaves out their title cards. The owner can use their own picture instead.
 - **The ship** is built in code and repainted with brushstrokes as she moves. She's in view for a little over a second each time, however fast the page is, and the more a reader has sealed, the more sail she carries. The back button and the dashboard skip her. `ShipLoader.vue` sets the timing.
 - Visitors who ask for reduced motion get a still picture and go straight to each page. Those saving data get still pictures of both.
-- The lettering is IM Fell Double Pica for headings and EB Garamond for reading.
+- **The pictures** are pen drawings, made from the owner's photos. Adding a photo in the dashboard draws it in a few seconds, in the owner's own browser. The photo is kept too: a product's page can show it, the magnifying glass looks through to it, and shared links use it. `frontend/app/ink/draw.ts` sets how dark and how detailed the drawings are.
+- The lettering is Familjen Grotesk throughout.
 - Colours are set once in `frontend/app/assets/main.css`: `.wall` is the green, and `.paper` is the ivory.
 
 ## Affiliate links

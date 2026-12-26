@@ -147,7 +147,8 @@ header.open {
 .name {
   justify-self: start;
   font-family: var(--font-display);
-  font-size: 1.95rem;
+  font-weight: 600;
+  font-size: 1.7rem;
   line-height: 1;
   letter-spacing: -0.02em;
   text-decoration: none;
@@ -259,8 +260,7 @@ footer > div {
 .panels h2 {
   color: var(--brass);
   font-family: var(--font-sans);
-  font-size: 1.1rem;
-  font-style: italic;
+  font-size: 1rem;
   letter-spacing: 0;
 }
 
@@ -285,7 +285,6 @@ footer a:hover {
 
 .credit p {
   margin-left: auto;
-  font-style: italic;
 }
 
 .credit a {
@@ -320,7 +319,7 @@ footer a:hover {
     padding: 0.5rem var(--edge) 1.5rem;
     background: var(--wall-deep);
     box-shadow: 0 1px 0 color-mix(in oklch, var(--brass) 40%, transparent);
-    font-size: 1.5rem;
+    font-size: 1.3rem;
   }
 
   .open nav {

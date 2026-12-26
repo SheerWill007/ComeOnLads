@@ -101,6 +101,7 @@ function add() {
         </div>
         <PhotoField
           v-model="words.heroImageId"
+          real
           label="Your own picture"
           hint="It fills the first screen in place of the film. Wide photos fit best."
           :longest-side="2400"

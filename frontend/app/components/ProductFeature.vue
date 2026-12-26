@@ -30,7 +30,7 @@ aside {
   padding: 1.5rem;
   border: 1px solid var(--border);
   background: var(--background);
-  font-size: 1.125rem;
+  font-size: 1rem;
   line-height: 1.5;
 }
 

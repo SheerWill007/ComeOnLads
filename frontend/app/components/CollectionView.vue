@@ -29,7 +29,7 @@ const { signedIn } = await useOwner()
 
 <style scoped>
 .kicker {
-  font-size: 1.15rem;
+  font-size: 1rem;
 }
 
 .intro {
@@ -37,7 +37,7 @@ const { signedIn } = await useOwner()
   gap: 1rem;
   max-width: 42rem;
   padding-bottom: 2rem;
-  font-size: 1.3rem;
+  font-size: 1.15rem;
   line-height: 1.6;
 }
 

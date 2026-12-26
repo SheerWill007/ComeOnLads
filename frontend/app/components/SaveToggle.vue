@@ -40,7 +40,7 @@ function press() {
   border-radius: 1.75rem;
   background: var(--brass);
   color: var(--ink);
-  font-size: 1.2rem;
+  font-size: 1.05rem;
   font-weight: 600;
   cursor: pointer;
   /* A spring, near enough. */

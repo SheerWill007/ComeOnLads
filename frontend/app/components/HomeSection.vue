@@ -86,7 +86,7 @@ header {
 
 .intro {
   color: var(--muted-foreground);
-  font-size: 1.25rem;
+  font-size: 1.1rem;
 }
 
 header a {
@@ -155,7 +155,8 @@ header a {
   gap: 1rem;
   padding-block: 0.85rem;
   font-family: var(--font-display);
-  font-size: 1.65rem;
+  font-weight: 600;
+  font-size: 1.45rem;
   line-height: 1.2;
 }
 
@@ -166,6 +167,6 @@ header a {
 .categories span {
   color: var(--muted-foreground);
   font-family: var(--font-sans);
-  font-size: 1.1rem;
+  font-size: 1rem;
 }
 </style>

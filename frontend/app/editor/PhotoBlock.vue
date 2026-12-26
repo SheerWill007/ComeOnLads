@@ -21,7 +21,7 @@ async function describe() {
 
 <template>
   <BlockFrame name="Photo" :selected="selected" @remove="deleteNode()">
-    <img :src="photoUrl(imageId, true)" :alt="alt">
+    <img :src="drawingUrl(imageId, true)" :alt="alt">
     <UiInput
       :model-value="node.attrs.caption"
       placeholder="Caption (optional)"

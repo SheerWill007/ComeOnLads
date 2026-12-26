@@ -1,6 +1,12 @@
 <script setup lang="ts">
 /** Chooses a photo, saves it straight away and asks what it shows. */
-const props = defineProps<{ label: string; hint?: string; longestSide?: number }>()
+const props = defineProps<{
+  label: string
+  hint?: string
+  longestSide?: number
+  /** For the few places that use the photo itself, not its drawing. */
+  real?: boolean
+}>()
 const photo = defineModel<string | null>({ required: true })
 
 const picker = useTemplateRef('picker')
@@ -47,7 +53,7 @@ const describe = () =>
   <div class="field photo">
     <UiLabel as="span">{{ label }} <span class="quiet font-normal">(optional)</span></UiLabel>
     <span v-if="hint" class="quiet">{{ hint }}</span>
-    <img v-if="photo" :src="photoUrl(photo, true)" alt="The photo you chose">
+    <img v-if="photo" :src="real ? photoUrl(photo) : drawingUrl(photo, true)" :alt="real ? 'Your photo' : 'The drawing made from your photo'">
     <input
       ref="picker"
       class="sr-only"
@@ -60,7 +66,7 @@ const describe = () =>
     >
     <div class="actions">
       <UiButton type="button" variant="outline" size="sm" :disabled="uploading" @click="picker?.click()">
-        {{ uploading ? 'Uploading…' : photo ? 'Change photo' : 'Add a photo' }}
+        {{ uploading ? 'Drawing it…' : photo ? 'Change photo' : 'Add a photo' }}
       </UiButton>
       <UiButton v-if="photo" type="button" variant="link" size="sm" :disabled="uploading" @click="photo = null">
         Remove photo

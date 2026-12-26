@@ -30,7 +30,7 @@ const shown = computed(() => {
     <ul>
       <li v-for="item in shown" :key="item.id">
         <NuxtLink :to="`/admin/${kind}/${item.id}`">
-          <img v-if="item.image" :src="photoUrl(item.image.id, true)" alt="" loading="lazy">
+          <img v-if="item.image" :src="drawingUrl(item.image.id, true)" alt="" loading="lazy">
           <span v-else class="blank" />
           <span class="name">{{ nameOf(item) }}</span>
           <span class="quiet"><span class="sr-only">{{ groupName }}: </span>{{ groupOf(item) }}</span>
@@ -82,12 +82,12 @@ img,
 }
 
 .name {
-  font-size: 1.25rem;
+  font-size: 1.1rem;
   overflow-wrap: anywhere;
 }
 
 .none {
-  font-size: 1.25rem;
+  font-size: 1.1rem;
 }
 
 @media (max-width: 56rem) {

@@ -2,6 +2,7 @@
 const slug = String(useRoute().params.slug)
 const product = await usePage<ProductPage>(`/api/products/${encodeURIComponent(slug)}`)
 const { signedIn } = await useOwner()
+const showPhoto = ref(false)
 
 usePageSeo((base) => {
   if (!product.value) return { title: '' }
@@ -45,11 +46,16 @@ usePageSeo((base) => {
     <article class="measure">
       <div class="photo">
         <div class="moulding gilt">
+          <!-- The drawing hangs in the frame, and the glass shows the real thing. -->
           <MagnifyingGlass v-if="product.image">
-            <SitePhoto :image="product.image" :fallback-alt="product.name" sizes="(max-width: 56rem) 90vw, 36rem" eager />
+            <SitePhoto :image="product.image" :fallback-alt="product.name" :real="showPhoto" sizes="(max-width: 56rem) 90vw, 36rem" eager />
+            <template #closer><SitePhoto :image="product.image" real /></template>
           </MagnifyingGlass>
-          <span v-else class="initial" aria-hidden="true">{{ product.name.charAt(0) }}</span>
+          <InkLetter v-else class="initial" :name="product.name" />
         </div>
+        <UiButton v-if="product.image" type="button" variant="link" :aria-pressed="showPhoto" @click="showPhoto = !showPhoto">
+          {{ showPhoto ? 'Back to the drawing' : 'See the photo' }}
+        </UiButton>
       </div>
 
       <div class="words">
@@ -111,13 +117,19 @@ article {
 }
 
 .photo {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
   padding: 0 0.5rem;
+}
+
+.photo > .moulding {
+  width: 100%;
 }
 
 .moulding {
   --size: clamp(0.8rem, 1.5vw, 1.35rem);
   position: relative;
-  background: #fff;
 }
 
 .moulding img {
@@ -128,13 +140,7 @@ article {
 }
 
 .initial {
-  display: grid;
-  place-items: center;
   aspect-ratio: 1;
-  background: var(--wall);
-  color: var(--brass);
-  font-family: var(--font-display);
-  font-size: 12rem;
 }
 
 .words,
@@ -149,7 +155,7 @@ article {
 }
 
 .summary {
-  font-size: 1.4rem;
+  font-size: 1.25rem;
   line-height: 1.45;
 }
 
@@ -166,7 +172,7 @@ section {
   display: grid;
   align-content: start;
   gap: 1rem;
-  font-size: 1.2rem;
+  font-size: 1.05rem;
 }
 
 .full {

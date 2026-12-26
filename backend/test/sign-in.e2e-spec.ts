@@ -40,6 +40,8 @@ describe('Sign-in and photos (e2e)', () => {
         ['put', '/site'],
         ['post', '/images'],
         ['put', `/images/${id}/small`],
+        ['put', `/images/${id}/drawing`],
+        ['put', `/images/${id}/drawing-small`],
         ['get', `/images/${id}/details`],
         ['put', `/images/${id}/details`],
       ] as ['get' | 'post' | 'put' | 'delete', string][]) {
@@ -124,15 +126,41 @@ describe('Sign-in and photos (e2e)', () => {
         .expect({ id, alt: 'A dot', width: 3, height: 2 });
     });
 
-    it('have a small copy, or the big one until there is one', async () => {
+    it('have copies, with something to stand in until they do', async () => {
       const cookie = await signIn(app);
       const { id } = (await send(cookie, '/images')).body;
-      const small = () => http(app).get(`/images/${id}/small`).expect(200);
-      expect(png.equals((await small()).body)).toBe(true);
+      const get = (size: string) =>
+        http(app).get(`/images/${id}/${size}`).expect(200);
+      const copy = (name: string) => Buffer.concat([png, Buffer.from(name)]);
 
-      const tiny = Buffer.concat([png, Buffer.from('small')]);
-      await send(cookie, `/images/${id}/small`, tiny, true).expect(204);
-      expect(tiny.equals((await small()).body)).toBe(true);
+      for (const size of ['small', 'drawing', 'drawing-small']) {
+        const before = await get(size);
+        expect(before.body.equals(png)).toBe(size !== 'drawing-small');
+        // Or browsers would never ask for the real one.
+        expect(before.headers['cache-control']).toBe('no-cache');
+
+        await send(cookie, `/images/${id}/${size}`, copy(size), true).expect(
+          204,
+        );
+        const after = await get(size);
+        expect(after.body.equals(copy(size))).toBe(true);
+        expect(after.headers['cache-control']).toContain('immutable');
+      }
+      // The photo itself is untouched.
+      const { body } = await http(app).get(`/images/${id}`).expect(200);
+      expect(body.equals(png)).toBe(true);
+      await http(app).get(`/images/${id}/huge`).expect(404);
+    });
+
+    it('are sent as the kind of file they are', async () => {
+      const cookie = await signIn(app);
+      const { id } = (await send(cookie, '/images')).body;
+      const webp = Buffer.from('RIFF....WEBPVP8 ', 'latin1');
+      await send(cookie, `/images/${id}/drawing`, webp, true).expect(204);
+      const type = async (path: string) =>
+        (await http(app).get(path).expect(200)).headers['content-type'];
+      expect(await type(`/images/${id}/drawing`)).toBe('image/webp');
+      expect(await type(`/images/${id}`)).toBe('image/png');
     });
 
     it('must really be photos, and must exist', async () => {

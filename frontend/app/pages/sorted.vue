@@ -54,7 +54,7 @@ li {
   gap: 1rem;
   min-height: 3.5rem;
   border-top: 1px solid var(--border);
-  font-size: 1.3rem;
+  font-size: 1.15rem;
 }
 
 li a:hover {

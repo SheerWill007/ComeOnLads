@@ -51,8 +51,8 @@ async function remove(person: Subscriber) {
           </UiAlertDialogTrigger>
           <UiAlertDialogContent>
             <UiAlertDialogHeader>
-              <UiAlertDialogTitle class="text-3xl font-normal">Remove {{ person.email }}?</UiAlertDialogTitle>
-              <UiAlertDialogDescription class="text-lg">They'd have to join again themselves.</UiAlertDialogDescription>
+              <UiAlertDialogTitle class="text-2xl font-bold">Remove {{ person.email }}?</UiAlertDialogTitle>
+              <UiAlertDialogDescription class="text-base">They'd have to join again themselves.</UiAlertDialogDescription>
             </UiAlertDialogHeader>
             <UiAlertDialogFooter>
               <UiAlertDialogCancel>Keep them</UiAlertDialogCancel>

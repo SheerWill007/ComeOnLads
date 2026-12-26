@@ -85,7 +85,7 @@ article:hover .picture :deep(img) {
 }
 
 .lead .title {
-  font-size: clamp(2.2rem, 4.2vw, 3.7rem);
+  font-size: clamp(1.95rem, 3.7vw, 3.25rem);
   line-height: 1.04;
 }
 
@@ -94,7 +94,7 @@ article:hover .picture :deep(img) {
 }
 
 .lead .summary {
-  font-size: 1.35rem;
+  font-size: 1.2rem;
 }
 
 .row {

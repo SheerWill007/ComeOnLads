@@ -89,14 +89,14 @@ async function signOut() {
   flex-wrap: wrap;
   gap: 1rem 3rem;
   padding-block: 0.5rem 2.5rem;
-  font-size: 1.25rem;
+  font-size: 1.1rem;
 }
 
 strong {
   margin-right: 0.35rem;
   font-family: var(--font-display);
-  font-size: 2.6rem;
-  font-weight: 400;
+  font-weight: 700;
+  font-size: 2.3rem;
 }
 
 .lists {

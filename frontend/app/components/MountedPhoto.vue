@@ -15,7 +15,7 @@ defineProps<{
 <template>
   <span class="mounted" :class="{ whole }">
     <SitePhoto v-if="image" :image="image" :sizes="sizes" :eager="eager" :fallback-alt="fallbackAlt" />
-    <span v-else class="initial" aria-hidden="true">{{ name.trim().charAt(0).toUpperCase() }}</span>
+    <InkLetter v-else class="initial" :name="name" />
   </span>
 </template>
 
@@ -34,17 +34,6 @@ img,
 }
 
 .whole img {
-  background: #fff;
   object-fit: contain;
-}
-
-.initial {
-  display: grid;
-  place-items: center;
-  background: var(--wall);
-  color: var(--brass);
-  font-family: var(--font-display);
-  font-size: 4.5rem;
-  line-height: 1;
 }
 </style>

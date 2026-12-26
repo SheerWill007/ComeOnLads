@@ -11,7 +11,7 @@ const product = computed(() => products.value.find(({ id }) => id === props.node
 <template>
   <BlockFrame name="Product" :selected="selected" @remove="deleteNode()">
     <div class="product">
-      <img v-if="product?.image" :src="photoUrl(product.image.id, true)" alt="">
+      <img v-if="product?.image" :src="drawingUrl(product.image.id, true)" alt="">
       <div>
         <p class="name">{{ product ? nameOf(product) : 'This product has been deleted' }}</p>
         <p v-if="product" class="quiet">
@@ -50,7 +50,8 @@ img {
 
 .name {
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-weight: 600;
+  font-size: 1.3rem;
   line-height: 1.2;
 }
 

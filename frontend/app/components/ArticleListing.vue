@@ -58,11 +58,11 @@ li a {
 }
 
 .small :deep(h2) {
-  font-size: 1.55rem;
+  font-size: 1.35rem;
 }
 
 .none {
   min-height: 30vh;
-  font-size: 1.3rem;
+  font-size: 1.15rem;
 }
 </style>

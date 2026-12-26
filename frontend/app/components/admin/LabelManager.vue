@@ -82,7 +82,7 @@ function move(from: number, by: number) {
               <UiLabel :for="`${id}-description`">Description <span class="quiet font-normal">(optional)</span></UiLabel>
               <UiTextarea :id="`${id}-description`" v-model="form.description" maxlength="600" />
             </div>
-            <PhotoField v-model="form.imageId" label="Picture for shared links" />
+            <PhotoField v-model="form.imageId" real label="Picture for shared links" />
             <label v-if="kind === 'types'" class="check"><input v-model="form.inMenu" type="checkbox"> Show it in the menu</label>
           </template>
           <div class="actions">
@@ -110,8 +110,8 @@ function move(from: number, by: number) {
             </UiAlertDialogTrigger>
             <UiAlertDialogContent>
               <UiAlertDialogHeader>
-                <UiAlertDialogTitle class="text-3xl font-normal">Delete “{{ item.name }}”?</UiAlertDialogTitle>
-                <UiAlertDialogDescription class="text-lg">
+                <UiAlertDialogTitle class="text-2xl font-bold">Delete “{{ item.name }}”?</UiAlertDialogTitle>
+                <UiAlertDialogDescription class="text-base">
                   You can't undo this.
                   {{ item.count ? `The ${item.count} ${item.count === 1 ? counts[0] : counts[1]} in it will stay, without this ${one}.` : '' }}
                 </UiAlertDialogDescription>

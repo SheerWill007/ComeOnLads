@@ -12,8 +12,7 @@ const { data: site } = await useSite()
 <style scoped>
 p {
   max-width: 62ch;
-  font-size: 1.05rem;
-  font-style: italic;
+  font-size: 1rem;
   line-height: 1.45;
 }
 

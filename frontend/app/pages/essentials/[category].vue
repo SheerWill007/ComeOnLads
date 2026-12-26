@@ -45,6 +45,6 @@ usePageSeo((base) => ({
 }
 
 .kicker {
-  font-size: 1.15rem;
+  font-size: 1rem;
 }
 </style>
