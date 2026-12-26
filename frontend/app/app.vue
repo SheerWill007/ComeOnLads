@@ -34,6 +34,7 @@ onMounted(() => {
 <template>
   <NuxtRouteAnnouncer />
   <NuxtLoadingIndicator color="var(--brass)" />
+  <ShipLoader />
   <div class="room">
     <a class="skip" href="#main">Skip to the page</a>
     <header :class="{ solid: scrolled || route.path !== '/', open: menuOpen }" @keydown.esc="menuOpen = false">

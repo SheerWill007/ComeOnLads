@@ -4,10 +4,6 @@ const [{ data: site }, { data: parts, error }] = await Promise.all([
   useFetch<HomePart[]>('/api/home', { default: () => [] }),
 ])
 
-// A dozen sealed things put every sail up.
-const { seals } = useSeals()
-const done = computed(() => Math.min(1, seals.value.length / 12))
-
 usePageSeo((base) => ({
   title: '',
   description: site.value.heroText,
@@ -30,16 +26,10 @@ usePageSeo((base) => ({
 
 <template>
   <div>
-    <VoyageHero
-      :image-id="site.heroImageId"
-      :done="done"
-      :title="site.heroTitle"
-      :line="site.heroLine"
-      :text="site.heroText"
-    />
+    <HomeHero :title="site.heroTitle" :line="site.heroLine" :text="site.heroText" />
     <p v-if="error" class="paper down">The articles won't load right now. Try again in a minute.</p>
     <HomeSection v-for="part in parts" :key="part.id" :part="part" />
-    <BackgroundFilm />
+    <BackgroundFilm :image-id="site.heroImageId" />
   </div>
 </template>
 
