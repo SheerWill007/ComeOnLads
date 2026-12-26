@@ -1,8 +1,22 @@
-export const photoUrl = (id: string, small = false) => `/api/images/${id}${small ? '/small' : ''}`
+/** The pen drawing made from a photo, which is what the site shows. */
+export const drawingUrl = (id: string, small = false) => `/api/images/${id}/drawing${small ? '-small' : ''}`
+/** The photo itself. */
+export const photoUrl = (id: string) => `/api/images/${id}`
 
 const SMALL = 800
 
-/** Saves a photo, with a small copy for cards and phones, and returns its id. */
+/** Makes the drawing, in two sizes, without holding up the page. */
+function draw(photo: ImageBitmap) {
+  const worker = new Worker(new URL('../ink/worker.ts', import.meta.url), { type: 'module' })
+  return new Promise<Record<string, Blob>>((resolve, reject) => {
+    worker.onmessage = ({ data }) => resolve(data)
+    worker.onerror = () =>
+      reject(createError({ statusCode: 500, data: { message: "That photo couldn't be drawn. Try again." } }))
+    worker.postMessage(photo)
+  }).finally(() => worker.terminate())
+}
+
+/** Saves a photo and its drawing, each with a small copy, and returns its id. */
 export async function uploadPhoto(file: File, longestSide = 1800) {
   const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => {
     throw createError({
@@ -22,6 +36,9 @@ export async function uploadPhoto(file: File, longestSide = 1800) {
     if (Math.max(big.width, big.height) > SMALL) {
       const { blob } = await redraw(bitmap, SMALL)
       await $fetch(`/api/images/${id}/small`, { method: 'PUT', headers, body: blob })
+    }
+    for (const [size, blob] of Object.entries(await draw(bitmap))) {
+      await $fetch(`/api/images/${id}/${size}`, { method: 'PUT', headers: { 'Content-Type': blob.type }, body: blob })
     }
     return id
   } finally {

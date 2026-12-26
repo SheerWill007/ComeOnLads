@@ -163,7 +163,8 @@ p {
   inset: auto 0 clamp(1.5rem, 6svh, 3.5rem);
   color: var(--cream);
   font-family: var(--font-display);
-  font-size: clamp(2.2rem, 4vw, 3.2rem);
+  font-weight: 600;
+  font-size: clamp(1.95rem, 3.5vw, 2.8rem);
   letter-spacing: -0.02em;
   line-height: 1;
   text-align: center;

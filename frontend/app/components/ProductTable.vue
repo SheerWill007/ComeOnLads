@@ -60,7 +60,7 @@ const has = (test: (product: Product) => unknown) => props.products.some(test)
 table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 1.1rem;
+  font-size: 1rem;
   line-height: 1.4;
 }
 
@@ -79,8 +79,8 @@ thead > tr > * {
 
 thead th {
   font-family: var(--font-display);
-  font-size: 1.3rem;
-  font-weight: 400;
+  font-weight: 600;
+  font-size: 1.15rem;
   line-height: 1.15;
 }
 
@@ -89,7 +89,6 @@ thead td {
   min-width: 7rem;
   color: var(--muted-foreground);
   font-weight: 400;
-  font-style: italic;
 }
 
 .picture {

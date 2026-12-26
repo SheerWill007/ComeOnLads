@@ -86,7 +86,7 @@ h1 {
 
 .summary {
   max-width: 40ch;
-  font-size: clamp(1.3rem, 2vw, 1.55rem);
+  font-size: clamp(1.15rem, 1.8vw, 1.35rem);
   line-height: 1.4;
   text-wrap: balance;
 }
@@ -130,8 +130,7 @@ nav h2 {
   margin-bottom: 0.5rem;
   color: var(--gilt-text);
   font-family: var(--font-sans);
-  font-size: 1.1rem;
-  font-style: italic;
+  font-size: 1rem;
   letter-spacing: 0;
 }
 

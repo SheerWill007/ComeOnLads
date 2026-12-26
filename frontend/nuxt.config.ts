@@ -7,9 +7,8 @@ export default defineNuxtConfig({
   modules: ['shadcn-nuxt'],
   shadcn: { prefix: 'Ui', componentDir: '@/components/ui' },
   css: [
-    '@fontsource/im-fell-double-pica/latin-400.css',
-    '@fontsource-variable/eb-garamond/wght.css',
-    '@fontsource-variable/eb-garamond/wght-italic.css',
+    '@fontsource-variable/familjen-grotesk/wght.css',
+    '@fontsource-variable/familjen-grotesk/wght-italic.css',
     'lenis/dist/lenis.css',
     '~/assets/main.css',
   ],

@@ -36,7 +36,7 @@ usePageSeo((base) => ({
 <style scoped>
 .down {
   padding: 5rem var(--edge);
-  font-size: 1.3rem;
+  font-size: 1.15rem;
   text-align: center;
 }
 </style>

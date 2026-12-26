@@ -30,7 +30,8 @@ function move(event: PointerEvent) {
               transform: `scale(${ZOOM}) translate(${-at.x}px, ${-at.y}px)`,
             }"
           >
-            <slot />
+            <!-- Give it something else to show up close, or it shows the same. -->
+            <slot name="closer"><slot /></slot>
           </div>
         </div>
       </div>

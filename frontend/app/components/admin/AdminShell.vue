@@ -65,6 +65,6 @@ header {
 }
 
 h1 {
-  font-size: clamp(2.2rem, 4vw, 3rem);
+  font-size: clamp(1.95rem, 3.5vw, 2.65rem);
 }
 </style>

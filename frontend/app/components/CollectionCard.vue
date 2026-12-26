@@ -27,7 +27,7 @@ article {
 
 h2,
 h3 {
-  font-size: 1.65rem;
+  font-size: 1.45rem;
 }
 
 a::after {

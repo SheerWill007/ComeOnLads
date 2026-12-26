@@ -5,6 +5,16 @@ import {
 } from '@nestjs/common';
 import { Database } from '../database/database.js';
 
+/** Where each copy of a photo is kept, and what stands in until there is one. */
+const COPIES: Record<string, { column: string; instead: string }> = {
+  small: { column: 'small', instead: 'data' },
+  drawing: { column: 'drawing', instead: 'data' },
+  'drawing-small': {
+    column: 'drawing_small',
+    instead: 'COALESCE(drawing, small, data)',
+  },
+};
+
 /** Every column that can point at a photo. */
 const USES = [
   ['posts', 'image_id'],
@@ -36,13 +46,10 @@ export class ImagesService {
     return image;
   }
 
-  async saveSmall(id: string, data: unknown) {
-    const photo = checked(data);
-    await this.change('small = $2 WHERE id = $1 AND type = $3', [
-      id,
-      photo.data,
-      photo.type,
-    ]);
+  async saveCopy(id: string, size: string, data: unknown) {
+    const { data: copy } = checked(data);
+    const { column } = this.copy(size);
+    await this.change(`${column} = $2 WHERE id = $1`, [id, copy]);
   }
 
   describe(id: string, alt: string) {
@@ -58,14 +65,26 @@ export class ImagesService {
     return image;
   }
 
-  async get(id: string, small: boolean) {
-    const [image] = await this.db.query<{ type: string; data: Uint8Array }>(
-      `SELECT type, ${small ? 'COALESCE(small, data)' : 'data'} AS data
+  /** The photo, or a copy of it. `exact` is false when another stands in. */
+  async get(id: string, size?: string) {
+    const { column, instead } = size
+      ? this.copy(size)
+      : { column: 'data', instead: 'data' };
+    const [image] = await this.db.query<{ data: Uint8Array; exact: boolean }>(
+      `SELECT COALESCE(${column}, ${instead}) AS data,
+         ${column} IS NOT NULL AS exact
        FROM images WHERE id = $1`,
       [id],
     );
     if (!image) throw new NotFoundException('No such photo');
-    return image;
+    // Copies can be a different kind of file from the photo they came from.
+    return { ...image, type: imageType(Buffer.from(image.data))! };
+  }
+
+  private copy(size: string) {
+    if (!Object.hasOwn(COPIES, size))
+      throw new NotFoundException('No such size');
+    return COPIES[size];
   }
 
   private async change(sql: string, params: unknown[]) {

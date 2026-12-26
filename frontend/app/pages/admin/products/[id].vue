@@ -162,7 +162,7 @@ function setTier(productId: number, tier: Tier) {
             <option v-for="category in labels.productCategories" :key="category.id" :value="category.id">{{ category.name }}</option>
           </select>
         </div>
-        <PhotoField v-model="input.imageId" label="Photo" hint="A square photo on a plain background fits best." />
+        <PhotoField v-model="input.imageId" label="Photo" hint="It's turned into a pen drawing. A square photo on a plain background works best." />
       </div>
     </div>
   </AdminShell>
@@ -184,7 +184,8 @@ fieldset {
 legend {
   float: left;
   font-family: var(--font-display);
-  font-size: 1.6rem;
+  font-weight: 600;
+  font-size: 1.4rem;
 }
 
 legend + * {

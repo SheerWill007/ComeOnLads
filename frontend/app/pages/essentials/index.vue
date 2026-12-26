@@ -83,7 +83,7 @@ nav a,
 
 .none {
   min-height: 30vh;
-  font-size: 1.3rem;
+  font-size: 1.15rem;
 }
 
 .part {

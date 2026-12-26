@@ -107,7 +107,7 @@ const hidden = computed(() => {
           <UiInput id="tags" :model-value="tags" placeholder="shaving, morning routine" @change="tags = $event.target.value" />
           <span class="quiet">Separate them with commas.</span>
         </div>
-        <PhotoField v-model="input.imageId" label="Main photo" hint="Wide photos fit best." />
+        <PhotoField v-model="input.imageId" label="Main photo" hint="It's turned into a pen drawing. Wide photos fit best." />
         <div class="field">
           <UiLabel for="author">Author</UiLabel>
           <UiInput id="author" v-model="input.author" maxlength="120" />
@@ -122,6 +122,7 @@ const hidden = computed(() => {
   height: auto;
   padding-block: 0.6rem;
   font-family: var(--font-display);
-  font-size: 1.9rem;
+  font-weight: 600;
+  font-size: 1.65rem;
 }
 </style>

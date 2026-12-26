@@ -44,7 +44,7 @@ const letters = computed(() => Math.max(10, props.title.length))
 }
 
 h1 {
-  font-size: max(3rem, min(calc(98vw / var(--letters)), 17svh));
+  font-size: max(2.65rem, min(calc(98vw / var(--letters)), 17svh));
   line-height: 0.95;
   letter-spacing: -0.025em;
   text-shadow: 0 0.02em 0.16em rgb(4 16 16 / 0.55);
@@ -52,14 +52,16 @@ h1 {
 
 .about {
   max-width: 25rem;
-  font-size: 1.2rem;
+  text-wrap: balance;
+  font-size: 1.05rem;
   line-height: 1.45;
 }
 
 .motto {
   margin-bottom: 0.35rem;
   font-family: var(--font-display);
-  font-size: 1.75rem;
+  font-weight: 600;
+  font-size: 1.55rem;
   line-height: 1.15;
 }
 
@@ -76,7 +78,7 @@ h1 {
   }
 
   h1 {
-    font-size: max(3rem, min(calc(190vw / var(--letters)), 15svh));
+    font-size: max(2.65rem, min(calc(190vw / var(--letters)), 15svh));
   }
 }
 </style>

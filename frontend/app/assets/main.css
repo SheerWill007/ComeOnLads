@@ -23,6 +23,8 @@
   --edge: clamp(1.1rem, 4vw, 4rem);
   --header: 4.75rem;
   --radius: 0rem;
+  /* The paper that drawings are on, whatever is around them. */
+  --sheet: oklch(0.985 0.012 90);
 
   --pinstripe: repeating-linear-gradient(
     90deg,
@@ -82,8 +84,8 @@
 }
 
 @theme inline {
-  --font-sans: 'EB Garamond Variable', Garamond, Georgia, serif;
-  --font-display: 'IM Fell Double Pica', 'EB Garamond Variable', Georgia, serif;
+  --font-sans: 'Familjen Grotesk Variable', 'Helvetica Neue', Arial, sans-serif;
+  --font-display: var(--font-sans);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-primary: var(--primary);
@@ -120,33 +122,34 @@
   body {
     color: var(--cream);
     font-family: var(--font-sans);
-    font-size: 1.125rem;
-    line-height: 1.55;
-    font-optical-sizing: auto;
+    font-size: 1.05rem;
+    font-weight: 450;
+    letter-spacing: -0.008em;
+    line-height: 1.5;
   }
 
   h1,
   h2,
   h3 {
     font-family: var(--font-display);
-    font-weight: 400;
-    letter-spacing: -0.018em;
+    font-weight: 700;
+    letter-spacing: -0.032em;
     text-wrap: balance;
     overflow-wrap: break-word;
   }
 
   h1 {
-    font-size: clamp(2.6rem, 5.4vw, 4.6rem);
+    font-size: clamp(2.3rem, 4.8vw, 4.05rem);
     line-height: 1.02;
   }
 
   h2 {
-    font-size: clamp(1.9rem, 3.2vw, 2.7rem);
+    font-size: clamp(1.65rem, 2.8vw, 2.4rem);
     line-height: 1.1;
   }
 
   h3 {
-    font-size: 1.55rem;
+    font-size: 1.35rem;
     line-height: 1.15;
   }
 
@@ -177,6 +180,7 @@
  */
 .moulding {
   --size: 1.2rem;
+  background: var(--sheet);
   border: var(--size) solid;
   border-color: var(--lit) var(--side) var(--dark) var(--soft);
   outline: 1px solid rgb(0 0 0 / 0.55);
@@ -233,7 +237,7 @@
 .page-head > p {
   max-width: 46ch;
   color: var(--muted-foreground);
-  font-size: 1.35rem;
+  font-size: 1.2rem;
   line-height: 1.45;
 }
 
@@ -251,13 +255,18 @@
 .mounted {
   border: 1px solid color-mix(in oklch, var(--gilt-text) 60%, transparent);
   padding: 0.4rem;
-  background: var(--background);
+  background: var(--sheet);
+}
+
+/* Drawings are saved in ink on white. This leaves only the ink. */
+.drawn {
+  mix-blend-mode: multiply;
 }
 
 .kicker {
+  font-weight: 600;
   color: var(--gilt-text);
-  font-size: 1.05rem;
-  font-style: italic;
+  font-size: 1rem;
 }
 
 .kicker a {
@@ -319,14 +328,14 @@
   grid-template-columns: minmax(0, 42rem);
   gap: 1.35rem;
   justify-content: center;
-  font-size: 1.3rem;
+  font-size: 1.15rem;
   line-height: 1.6;
   overflow-wrap: break-word;
 }
 
 .prose h2 {
   margin-top: 1.6rem;
-  font-size: clamp(1.95rem, 3vw, 2.4rem);
+  font-size: clamp(1.7rem, 2.6vw, 2.1rem);
 }
 
 .prose h3 {
@@ -374,7 +383,8 @@
   padding: 0.4rem 0 0.4rem 1.6rem;
   border-left: 3px solid var(--gilt-text);
   font-family: var(--font-display);
-  font-size: 1.65rem;
+  font-weight: 600;
+  font-size: 1.45rem;
   line-height: 1.35;
 }
 
@@ -387,8 +397,7 @@
 .prose figcaption {
   padding-top: 0.6rem;
   color: var(--muted-foreground);
-  font-size: 1.1rem;
-  font-style: italic;
+  font-size: 1rem;
 }
 
 .prose .checklist label {
@@ -418,7 +427,7 @@
 .prose table:not(.scroll > table) {
   width: 100%;
   border-collapse: collapse;
-  font-size: 1.15rem;
+  font-size: 1rem;
   line-height: 1.4;
 }
 
@@ -445,7 +454,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
   gap: 2rem;
-  font-size: 1.1rem;
+  font-size: 1rem;
   line-height: 1.45;
 }
 
@@ -477,7 +486,7 @@
   padding-inline: 0.75rem;
   border: 1px solid var(--input);
   background: var(--background);
-  font-size: 1.125rem;
+  font-size: 1rem;
 }
 
 .editing {

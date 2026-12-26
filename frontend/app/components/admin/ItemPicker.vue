@@ -59,7 +59,7 @@ defineExpose({ open })
       <ul>
         <li v-for="item in shown" :key="item.id">
           <button type="button" @click="pick(item.id)">
-            <img v-if="item.image" :src="photoUrl(item.image.id, true)" alt="">
+            <img v-if="item.image" :src="drawingUrl(item.image.id, true)" alt="">
             <span v-else class="blank" />
             <span>{{ nameOf(item) }}</span>
             <span v-if="standing(item) !== 'Published'" class="quiet">{{ standing(item) }}</span>
@@ -102,7 +102,7 @@ dialog {
   margin: auto;
   padding: 1.5rem;
   border: 1px solid var(--border);
-  font-size: 1.125rem;
+  font-size: 1rem;
   line-height: 1.45;
 }
 
@@ -124,7 +124,7 @@ header {
 
 header h2 {
   margin: 0;
-  font-size: 1.8rem;
+  font-size: 1.6rem;
 }
 
 ul {

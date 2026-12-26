@@ -34,7 +34,7 @@ article > a {
 }
 
 .name {
-  font-size: 1.45rem;
+  font-size: 1.3rem;
   line-height: 1.15;
 }
 
